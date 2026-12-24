@@ -20,6 +20,8 @@ cambiar('<script src="./vendor/supabase-js-2.45.4.js"></script>',
 # 2) No se instala como app ni registra el service worker del ERP real.
 cambiar('<link rel="manifest" href="./manifest.json">', '')
 cambiar('navigator.serviceWorker.register("./sw.js").catch(()=>{})', 'void 0')
+# 2b) La demo no consulta si hay un administrador: entra sola.
+cambiar('async function revisarPrimerAcceso(){', 'async function revisarPrimerAcceso(){return;')
 # 3) Título y descripción de la demo.
 cambiar('<title>APB ERP — Gestión comercial</title>',
         '<title>APB ERP — Demo</title><meta name="description" content="Demo de APB ERP: ventas, inventario, cajas, compras y reportes para cualquier negocio, con datos de ejemplo.">')

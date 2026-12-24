@@ -158,6 +158,13 @@
     return c;
   }
 
+  // ── Cada quien ve lo suyo: el personal de una tienda o almacén solo ve su ubicación (como las reglas RLS reales) ──
+  function alcance(t, filas) {
+    const P = typeof PERFIL !== 'undefined' ? PERFIL : null;
+    if (!P || P.rol !== 'usuario' || !P.almacen_id || !['ventas', 'cajas', 'caja_turnos', 'inventario'].includes(t)) return filas;
+    return filas.filter(r => r.almacen_id === undefined || r.almacen_id === P.almacen_id);
+  }
+
   // ── Supabase simulado (subconjunto que usa la app) ──
   function instalarBase(S) {
     const ahora = () => new Date().toISOString();
@@ -173,7 +180,7 @@
     function embebe(t, row, cols) {
       const o = { ...row };
       if (t === 'productos') {
-        if (/inventario\(/.test(cols)) o.inventario = S.inventario.filter(i => i.producto_id === row.id).map(i => ({ talla: i.talla, cantidad: i.cantidad, almacen_id: i.almacen_id }));
+        if (/inventario\(/.test(cols)) o.inventario = alcance('inventario', S.inventario).filter(i => i.producto_id === row.id).map(i => ({ talla: i.talla, cantidad: i.cantidad, almacen_id: i.almacen_id }));
         if (/producto_imagenes\(/.test(cols)) o.producto_imagenes = S.producto_imagenes.filter(i => i.producto_id === row.id).map(i => ({ id: i.id, url: i.url, orden: i.orden }));
       }
       if (t === 'ventas') {
@@ -193,7 +200,7 @@
     function qb(t) {
       if (!S[t]) S[t] = [];
       const f = []; let cols = '*', opts = null, orden = null, lim = null, rango = null, modo = 'select', datos = null, devolver = false, uno_ = null;
-      const filas = () => S[t].filter(r => f.every(fn => fn(r)));
+      const filas = () => alcance(t, S[t]).filter(r => f.every(fn => fn(r)));
       async function run() {
         try {
           if (modo === 'insert') {
@@ -253,18 +260,18 @@
     const costoDe = i => { const p = S.productos.find(x => x.id === i.producto_id); return (p ? p.costo : 0) * i.cantidad; };
     const nid = t => S[t].reduce((m, r) => Math.max(m, typeof r.id === 'number' ? r.id : 0), 0) + 1;
     if (f === 'resumen_ventas') {
-      const V = S.ventas.filter(enRango), val = V.filter(valida), can = {};
+      const V = alcance('ventas', S.ventas).filter(enRango), val = V.filter(valida), can = {};
       val.forEach(v => { can[v.canal_id] = (can[v.canal_id] || 0) + v.total; });
       return ok({ ingresos: r2(val.reduce((s, v) => s + v.total, 0)), pedidos: val.length, pendientes: V.filter(v => v.estado === 'Pendiente').length, devueltas: V.filter(v => v.estado === 'Devuelta').length, canceladas: V.filter(v => v.estado === 'Cancelada').length, todos: V.length, unidades: val.reduce((s, v) => s + itemsDe(v).reduce((x, i) => x + i.cantidad, 0), 0), costo: r2(val.reduce((s, v) => s + itemsDe(v).reduce((x, i) => x + costoDe(i), 0), 0)), canales: Object.entries(can).map(([k, v]) => ({ canal_id: Number(k), ingresos: r2(v) })) });
     }
     if (f === 'resumen_productos') {
-      const m = {}; S.ventas.filter(enRango).filter(valida).forEach(v => itemsDe(v).forEach(i => { const x = m[i.producto_id] = m[i.producto_id] || { producto_id: i.producto_id, unidades: 0, ingresos: 0, costo: 0 }; x.unidades += i.cantidad; x.ingresos = r2(x.ingresos + i.cantidad * i.precio_unitario); x.costo = r2(x.costo + costoDe(i)); }));
+      const m = {}; alcance('ventas', S.ventas).filter(enRango).filter(valida).forEach(v => itemsDe(v).forEach(i => { const x = m[i.producto_id] = m[i.producto_id] || { producto_id: i.producto_id, unidades: 0, ingresos: 0, costo: 0 }; x.unidades += i.cantidad; x.ingresos = r2(x.ingresos + i.cantidad * i.precio_unitario); x.costo = r2(x.costo + costoDe(i)); }));
       return ok(Object.values(m).sort((x, y) => y.ingresos - x.ingresos));
     }
-    const agrupar = (clave, filtro) => { const m = {}; S.ventas.filter(enRango).filter(filtro || (() => true)).forEach(v => { const x = m[v[clave]] = m[v[clave]] || { [clave]: v[clave], pedidos: 0, unidades: 0, ingresos: 0, devueltas: 0 }; if (valida(v)) { x.pedidos++; x.unidades += itemsDe(v).reduce((s, i) => s + i.cantidad, 0); x.ingresos = r2(x.ingresos + v.total); } else if (v.estado === 'Devuelta') x.devueltas++; }); return Object.values(m); };
+    const agrupar = (clave, filtro) => { const m = {}; alcance('ventas', S.ventas).filter(enRango).filter(filtro || (() => true)).forEach(v => { const x = m[v[clave]] = m[v[clave]] || { [clave]: v[clave], pedidos: 0, unidades: 0, ingresos: 0, devueltas: 0 }; if (valida(v)) { x.pedidos++; x.unidades += itemsDe(v).reduce((s, i) => s + i.cantidad, 0); x.ingresos = r2(x.ingresos + v.total); } else if (v.estado === 'Devuelta') x.devueltas++; }); return Object.values(m); };
     if (f === 'resumen_canales') return ok(agrupar('canal_id'));
     if (f === 'resumen_tiendas') return ok(agrupar('almacen_id', v => (S.almacenes.find(x => x.id === v.almacen_id) || {}).tipo === 'tienda'));
-    if (f === 'resumen_clientes') return ok(S.clientes.map(c => { const V = S.ventas.filter(v => v.cliente_id === c.id), val = V.filter(valida), cn = {}; val.forEach(v => { cn[v.canal_id] = (cn[v.canal_id] || 0) + 1; }); const top = Object.entries(cn).sort((x, y) => y[1] - x[1])[0]; const fechas = V.map(v => v.fecha).sort(); return { id: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email, pedidos: val.length, total: r2(val.reduce((s, v) => s + v.total, 0)), devueltas: V.filter(v => v.estado === 'Devuelta').length, canal: top ? (S.canales.find(x => x.id === Number(top[0])) || {}).nombre : null, ultima: fechas.at(-1) || null, primera: fechas[0] || null }; }));
+    if (f === 'resumen_clientes') return ok(S.clientes.map(c => { const V = alcance('ventas', S.ventas).filter(v => v.cliente_id === c.id), val = V.filter(valida), cn = {}; val.forEach(v => { cn[v.canal_id] = (cn[v.canal_id] || 0) + 1; }); const top = Object.entries(cn).sort((x, y) => y[1] - x[1])[0]; const fechas = V.map(v => v.fecha).sort(); return { id: c.id, nombre: c.nombre, telefono: c.telefono, email: c.email, pedidos: val.length, total: r2(val.reduce((s, v) => s + v.total, 0)), devueltas: V.filter(v => v.estado === 'Devuelta').length, canal: top ? (S.canales.find(x => x.id === Number(top[0])) || {}).nombre : null, ultima: fechas.at(-1) || null, primera: fechas[0] || null }; }));
     if (f === 'resumen_observabilidad') return ok({ solicitudes: 0, exitosas: 0, fallidas: 0, e400: 0, e401_403: 0, e404: 0, e5xx: 0, timeouts: 0, sin_conexion: 0, errores_bd: 0, errores_pagina: 0, lentas: 0, promedio_ms: null, p95_ms: null, pendientes: 0, operaciones: 0, operaciones_fallidas: 0, usuarios: 1, err_5min: 0, err_hora_previa: 0, red_5min: 0, red_usuarios_5min: 0, timeouts_15min: 0, e5xx_15min: 0, p95_15min: null, escrituras_fallidas_seguidas: 0, escrituras_recientes: 0 });
     // Cajas
     const resumen = tid => { const t = S.caja_turnos.find(x => x.id === tid), c = S.cajas.find(x => x.id === t.caja_id), al = S.almacenes.find(x => x.id === t.almacen_id), pagos = {};
@@ -309,14 +316,80 @@
     { id: 'u-mariana', email: 'mariana@ejemplo.pe', nombre: 'Mariana Flores', rol: 'gerente', permisos: {}, activo: true, dni: '70000005', sexo: 'mujer' },
   ];
 
+  // La demo nunca llama al servidor real: se reemplazan antes de que la app arranque.
+  fnUsuarios = async b => b && b.accion === 'listar' ? { usuarios: USUARIOS } : { ok: true };
+  cerrarSesion = async () => { location.reload(); };
+
+
+  // ── Recorrido de la demo: barra superior, "Ver como" y bienvenida ──
+  const ROLES_DEMO = [['demo-usuario', 'Administrador (todo)'], ['u-mariana', 'Gerente'], ['u-rosa', 'Vendedora · Tienda Centro'], ['u-jorge', 'Almacén principal']];
+  async function verComo(id) {
+    const u = USUARIOS.find(x => x.id === id); if (!u) return;
+    PERFIL = { ...u };
+    await cargarDatos(); pintarUsuario();
+    const act = (document.querySelector('.page.active') || {}).id || '';
+    const pag = act.replace('page-', '');
+    navTo(pag && puedeVerPagina(pag) ? pag : primeraPaginaPermitida());
+    try { efRefrescarVistas(); renderGreeting(); } catch (_) { }
+    document.querySelectorAll('.ef-demo-rol').forEach(sel => sel.value = id);
+    showToast(id === 'demo-usuario' ? 'Viendo como administrador' : `Viendo como ${u.nombre}: solo ve lo que su rol permite`);
+  }
+  window.efDemoVerComo = verComo;
+  function barraDemo() {
+    const main = document.querySelector('#app-shell main'); if (!main || main.querySelector('.ef-demo-barra')) return;
+    const b = document.createElement('div'); b.className = 'ef-demo-barra'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Controles de la demo');
+    b.innerHTML = `<span class="ef-demo-chip">Demo</span><p class="ef-demo-txt">Minimarket de ejemplo. Prueba todo: nada se guarda.</p>
+      <label class="ef-demo-ver"><span>Ver como</span><select class="ef-demo-rol" onchange="efDemoVerComo(this.value)">${ROLES_DEMO.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+      <button type="button" class="ef-demo-btn" onclick="efDemoBienvenida()"><span class="material-symbols-outlined" aria-hidden="true">explore</span>Recorrido</button>
+      <button type="button" class="ef-demo-btn" onclick="location.reload()"><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reiniciar</button>`;
+    main.prepend(b);
+  }
+  function bienvenida() {
+    const prev = document.activeElement, d = document.createElement('div'); d.className = 'ef-dialogo-fondo';
+    const pasos = [
+      ['point_of_sale', 'Vender en la caja', 'Registra una venta, cobra en efectivo o Yape y mira cómo baja el stock.', () => { navTo('caja'); setTimeout(() => abrirNuevoPedido(), 150); }],
+      ['inventory_2', 'Revisar el stock', 'Cuánto hay de cada producto en cada tienda y qué hay que reponer.', () => navTo('inventory')],
+      ['analytics', 'Ver cómo va el negocio', 'Ventas, margen, canales y productos que se estancan.', () => navTo('reports')],
+      ['badge', 'Entrar como vendedora', 'Cada persona ve solo su tienda y lo que su rol permite.', () => verComo('u-rosa')],
+    ];
+    d.innerHTML = `<div class="ef-dialogo ef-demo-dlg" role="dialog" aria-modal="true" aria-labelledby="ef-demo-t">
+      <p class="ef-demo-chip">Demo</p><h3 id="ef-demo-t">Bienvenido a APB ERP</h3>
+      <p class="ef-demo-intro">Es el sistema real con datos de un minimarket de ejemplo. Elige por dónde empezar:</p>
+      <div class="ef-demo-pasos">${pasos.map((p, i) => `<button type="button" class="ef-demo-paso" data-i="${i}"><span class="material-symbols-outlined" aria-hidden="true">${p[0]}</span><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`).join('')}</div>
+      <div class="ef-dialogo-botones"><button type="button" data-r="1" class="pv-btn">Explorar por mi cuenta</button></div></div>`;
+    document.body.appendChild(d);
+    const fin = () => { document.removeEventListener('keydown', tecla, true); d.remove(); prev && prev.focus && prev.focus({ preventScroll: true }); };
+    const tecla = e => { if (e.key === 'Escape') { e.preventDefault(); fin(); } else if (e.key === 'Tab') { const f = [...d.querySelectorAll('button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } };
+    document.addEventListener('keydown', tecla, true);
+    d.addEventListener('click', e => { const p = e.target.closest('.ef-demo-paso'); if (p) { fin(); pasos[+p.dataset.i][3](); } else if (e.target.closest('[data-r]') || e.target === d) fin(); });
+    d.querySelector('.ef-demo-paso').focus({ preventScroll: true });
+  }
+  window.efDemoBienvenida = bienvenida;
+  const css = document.createElement('style'); css.id = 'ef-demo-estilos';
+  css.textContent = `.ef-demo-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px;padding:10px 12px;border:1px solid var(--c-indigo-tint,#DEE3EE);border-radius:12px;background:var(--c-indigo-soft,#EDF0F7);color:var(--c-ink,#1F2430)}
+.ef-demo-chip{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--c-indigo,#2B4680);color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em}
+.ef-demo-txt{flex:1 1 180px;margin:0;font-size:13.5px;color:var(--c-ink-2,#3A3F4B)}
+.ef-demo-ver{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--c-ink-2,#3A3F4B)}
+.ef-demo-ver select{min-height:40px;padding:0 10px;border:1px solid var(--c-line,#E2DED4);border-radius:10px;background:#fff;font-size:13.5px;color:var(--c-ink,#1F2430)}
+.ef-demo-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--c-line,#E2DED4);border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:var(--c-indigo,#2B4680)}
+.ef-demo-btn .material-symbols-outlined{font-size:18px}
+@media(hover:hover) and (pointer:fine){.ef-demo-btn:hover,.ef-demo-paso:hover{border-color:var(--c-indigo,#2B4680)}}
+@media(max-width:640px){.ef-demo-txt{flex-basis:100%;order:3}.ef-demo-ver{flex:1}.ef-demo-ver select{flex:1;min-width:0}.ef-demo-btn{padding:0 10px}}
+.ef-demo-dlg{max-width:520px!important}.ef-demo-dlg h3{margin-top:8px}
+.ef-demo-intro{margin:6px 0 14px;color:var(--c-ink-2,#3A3F4B);font-size:14px}
+.ef-demo-pasos{display:grid;gap:8px;margin-bottom:6px}
+.ef-demo-paso{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px;border:1px solid var(--c-line,#E2DED4);border-radius:12px;background:#fff;text-align:left;transition:border-color .15s}
+.ef-demo-paso .material-symbols-outlined{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--c-indigo-soft,#EDF0F7);color:var(--c-indigo,#2B4680);font-size:20px}
+.ef-demo-paso b{display:block;font-size:14.5px;color:var(--c-ink,#1F2430)}.ef-demo-paso small{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--c-ink-3,#5E5A52)}
+.ef-demo-paso:focus-visible{outline:2px solid var(--c-indigo,#2B4680);outline-offset:2px}`;
+  document.head.appendChild(css);
+
   // ── Arranque: entra sola como administradora de ejemplo ──
   window.addEventListener('load', async () => {
     try {
       const S = crearDatos();
       instalarBase(S);
       window.__DEMO_DATOS = S;
-      fnUsuarios = async b => b && b.accion === 'listar' ? { usuarios: USUARIOS } : { ok: true };
-      cerrarSesion = async () => { location.reload(); };
       PERFIL = { ...USUARIOS[0] };
       await cargarDatos();
       document.getElementById('app-shell').classList.add('active');
@@ -328,9 +401,8 @@
       document.querySelectorAll('div').forEach(e => { if (e.childNodes.length && /^\s*Base de datos conectada\s*$/.test(e.textContent)) [...e.childNodes].forEach(n => { if (n.nodeType === 3 && /Base de datos conectada/.test(n.textContent)) n.textContent = ' Demo · datos de ejemplo '; }); });
       document.documentElement.dataset.listo = '1';
       let visto = false; try { visto = !!sessionStorage.getItem('ef-demo-visto'); sessionStorage.setItem('ef-demo-visto', '1'); } catch (_) { }
-      if (!visto) {
-        efConfirmar('Bienvenido a la demo de APB ERP', { detalle: 'Es el ERP real con datos de ejemplo de un minimarket: ventas, inventario por tienda, cajas, compras y reportes. Puedes registrar ventas, abrir y cerrar la caja o crear productos: nada se guarda y todo vuelve a empezar al recargar la página.', aceptar: 'Explorar la demo', cancelar: 'Cerrar' });
-      }
+      barraDemo();
+      if (!visto) bienvenida();
     } catch (e) { console.error('No se pudo iniciar la demo', e); document.documentElement.dataset.listo = '1'; }
   });
 })();
