@@ -1,6 +1,6 @@
 ---
-name: Element First — El Taller de Denim
-description: Herramienta de gestión de una marca peruana de denim, con índigo crudo, papel de etiqueta, remaches de cobre y costura.
+name: APB ERP — El Taller
+description: ERP web para negocios de cualquier rubro, con índigo crudo, papel de etiqueta, acentos de cobre y costura.
 colors:
   indigo: "#2B4680"
   indigo-hover: "#223868"
@@ -226,11 +226,11 @@ components:
     width: "244px"
 ---
 
-# Design System: Element First
+# Design System: APB ERP
 
 ## Overview
 
-**El Taller de Denim.** La app es el taller de trabajo de una marca de jean: índigo crudo como la tela sin lavar, fondo cálido de papel como una etiqueta, cobre de remache para lo importante y la costura como detalle de oficio. Es una herramienta seria para el día a día (vender, cuadrar stock, decidir), con la identidad de la marca en los detalles y no en el decorado.
+**El Taller.** La app es el taller de trabajo de un negocio (una tienda, una bodega, una ferretería): índigo crudo como la tela sin lavar, fondo cálido de papel como una etiqueta, cobre de remache para lo importante y la costura como detalle de oficio. Es una herramienta seria para el día a día (vender, cuadrar stock, decidir), con la identidad del cliente (su nombre y su logo) en los detalles y no en el decorado.
 
 El estilo es sobrio, cálido y preciso. La interfaz se hace a un lado frente al trabajo; la marca se reconoce en tres cosas: el índigo, la sarga y el cobre.
 
@@ -245,7 +245,7 @@ Pocos colores y bien medidos: neutros cálidos, un índigo que lleva todas las a
 - **Índigo crudo** (`indigo-raw-1` → `indigo-raw-2`): superficies de marca. Son la barra lateral, la tarjeta "Ventas de hoy", el resumen de Reportes y el panel del login. Siempre llevan la sarga.
 
 ### Secondary
-- **Cobre de remache** (`copper`, `copper-light` sobre índigo): el logo "EF", el contador de alertas, el punto de notificación, el ícono de la sección activa y la costura punteada. Nunca se usa para botones ni para texto largo.
+- **Cobre de remache** (`copper`, `copper-light` sobre índigo): el logo del cliente (o sus iniciales), el contador de alertas, el punto de notificación, el ícono de la sección activa y la costura punteada. Nunca se usa para botones ni para texto largo.
 
 ### Neutral
 - **Papel** (`paper`): fondo de la app y del login. Es cálido, no blanco.

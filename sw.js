@@ -1,4 +1,4 @@
-const CACHE = 'element-first-v10';
+const CACHE = 'apb-erp-v11';
 const APP_SHELL = ['./index.html','./manifest.json','./styles.css','./icons/icon-192.png','./icons/icon-512.png',
   './vendor/supabase-js-2.45.4.js','./vendor/chart-4.4.1.umd.min.js'];
 
