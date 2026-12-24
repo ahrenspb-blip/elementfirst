@@ -1,0 +1,7 @@
+{
+  "name": "apb-erp-pruebas",
+  "private": true,
+  "description": "Pruebas automáticas de la demo y la página de presentación de APB ERP",
+  "scripts": { "test": "sh correr.sh" },
+  "devDependencies": { "playwright": "1.49.1", "axe-core": "4.10.2" }
+}
