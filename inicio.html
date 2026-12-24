@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APB ERP — Ventas, caja e inventario para tu negocio</title>
+<meta name="description" content="APB ERP es el sistema para bodegas, tiendas, ferreterías y distribuidoras del Perú: caja con Yape y efectivo, inventario por tienda, código de barras, compras y reportes. Pruébalo gratis con datos de ejemplo.">
+<meta name="theme-color" content="#1F3260">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_PE">
+<meta property="og:title" content="APB ERP — Vende, cobra y controla tu stock en un solo lugar">
+<meta property="og:description" content="Caja, inventario por tienda, compras y reportes para bodegas, tiendas, ferreterías y distribuidoras. Prueba la demo gratis.">
+<meta property="og:image" content="https://element-first-app.vercel.app/landing/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="APB ERP en un celular, con las ventas del día y la salud del negocio">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --indigo:#2B4680;--indigo-2:#223868;--raw-1:#1F3260;--raw-2:#243B6C;--indigo-soft:#EDF0F7;--indigo-tint:#DEE3EE;--mist:#C9D3EC;
+  --copper:#B8693A;--copper-light:#E2A577;--paper:#F4F2EC;--paper-2:#EFEBE2;--surface:#FFFFFF;
+  --ink:#1F2430;--ink-2:#3A3F4B;--ink-3:#5E5A52;--line:#E2DED4;
+  --r-s:10px;--r-m:16px;--r-l:24px;
+  --sombra:0 18px 40px -18px rgba(18,28,56,.45),0 2px 6px rgba(18,28,56,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 Archivo,ui-sans-serif,system-ui,sans-serif;font-feature-settings:"tnum" 0;-webkit-font-smoothing:antialiased}
+::selection{background:var(--mist);color:var(--raw-1)}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--copper-light);outline-offset:3px;border-radius:6px}
+.envoltura{width:min(1180px,100% - 40px);margin-inline:auto}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font:700 16px/1 Archivo,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .18s,box-shadow .18s}
+.btn:active{transform:translateY(1px)}
+.btn-pri{background:#A0562A;color:#fff;box-shadow:0 10px 24px -12px rgba(184,105,58,.9)}
+.btn-pri:hover{background:#8A4822}
+.btn-claro{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)}
+.btn-claro:hover{background:rgba(255,255,255,.16)}
+.btn-indigo{background:var(--indigo);color:#fff}
+.btn-indigo:hover{background:var(--indigo-2)}
+.btn-borde{background:var(--surface);color:var(--indigo);border-color:var(--line)}
+.btn-borde:hover{border-color:var(--indigo)}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* Cabecera */
+.cab{position:sticky;top:0;z-index:20;background:rgba(31,50,96,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);color:#fff}
+.cab .envoltura{display:flex;align-items:center;gap:16px;min-height:68px}
+.marca{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;letter-spacing:.01em;font-size:18px}
+.marca i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#A0562A;font-style:normal;font-size:14px}
+.cab nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.cab nav a.lnk{padding:10px 12px;text-decoration:none;font-weight:600;font-size:15px;color:#DCE3F3;border-radius:999px}
+.cab nav a.lnk:hover{color:#fff;background:rgba(255,255,255,.08)}
+.cab .btn{min-height:44px;padding:0 18px;font-size:15px}
+@media (max-width:760px){.cab nav a.lnk{display:none}}
+
+/* Portada */
+.portada{position:relative;overflow:hidden;color:#fff;background:linear-gradient(160deg,var(--raw-1),var(--raw-2) 70%)}
+.portada:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px);pointer-events:none}
+.portada .envoltura{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:48px;padding:64px 0 0}
+@media (min-width:980px){.portada .envoltura{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;padding:88px 0 72px}}
+.portada h1{margin:0;font-weight:800;font-size:clamp(40px,6.2vw,72px);line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.portada h1 em{font-style:normal;color:var(--copper-light)}
+.portada p.sub{margin:22px 0 0;max-width:34ch;font-size:clamp(18px,2vw,21px);line-height:1.5;color:#DCE3F3}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.garantias{display:flex;flex-wrap:wrap;gap:8px 20px;margin:26px 0 0;padding:0;list-style:none;font-size:15px;color:#C9D3EC}
+.garantias li{display:flex;align-items:center;gap:8px}
+.garantias svg{width:18px;height:18px;color:var(--copper-light)}
+
+.escena{position:relative;min-height:340px}
+.escena .pc{border-radius:14px 14px 0 0;overflow:hidden;box-shadow:var(--sombra);border:1px solid rgba(255,255,255,.14);background:#fff}
+.escena .pc .barra{display:flex;gap:6px;align-items:center;height:30px;padding:0 12px;background:#E9E6DE}
+.escena .pc .barra i{width:10px;height:10px;border-radius:50%;background:#CFCAC0}
+.escena .tel{position:absolute;right:-6px;bottom:-24px;width:min(34%,230px);border-radius:32px;padding:7px;background:#0E1830;box-shadow:var(--sombra)}
+.escena .tel img{border-radius:26px}
+@media (min-width:980px){.escena .pc{border-radius:14px}.escena .tel{right:-28px;bottom:-40px}}
+@media (prefers-reduced-motion:no-preference){
+  .escena .pc{animation:subir .9s cubic-bezier(.16,1,.3,1) both}
+  .escena .tel{animation:subir 1s .18s cubic-bezier(.16,1,.3,1) both}
+  @keyframes subir{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+}
+
+/* Rubros */
+.rubros{padding:72px 0 24px}
+.rubros h2,.seccion h2{margin:0;font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance;max-width:20ch}
+.rubros p.intro,.seccion p.intro{margin:16px 0 0;max-width:60ch;color:var(--ink-2);font-size:18px}
+.tabla-rubros{margin:36px 0 0;display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line)}
+.tabla-rubros div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line)}
+.tabla-rubros dt{font-weight:700;font-size:19px}
+.tabla-rubros dd{margin:0;color:var(--ink-3);font-size:16px;text-align:right}
+.tabla-rubros dd b{color:var(--indigo);font-weight:700}
+@media (max-width:600px){.tabla-rubros div{grid-template-columns:minmax(0,1fr);gap:2px;padding:14px 2px}.tabla-rubros dd{text-align:left}}
+@media (min-width:860px){.tabla-rubros{grid-template-columns:1fr 1fr;column-gap:56px}}
+
+/* Funciones */
+.seccion{padding:88px 0}
+.funcion{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.funcion:first-of-type{border-top:0}
+@media (min-width:900px){.funcion{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:72px}.funcion.inv .texto{order:2}}
+.funcion h3{margin:0;font-weight:800;font-size:clamp(26px,3vw,36px);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
+.funcion p{margin:14px 0 0;color:var(--ink-2);max-width:48ch}
+.puntos{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.puntos li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;color:var(--ink-2)}
+.puntos li b{color:var(--ink);font-weight:700}
+.puntos svg{width:22px;height:22px;margin-top:2px;color:var(--indigo)}
+.imagen{position:relative;display:flex;justify-content:center;gap:18px;padding:28px;border-radius:var(--r-l);background:var(--indigo-soft)}
+.imagen.cobre{background:linear-gradient(160deg,#F3E6DA,#EFE0D2)}
+.imagen .tel{width:min(46%,260px);border-radius:30px;padding:6px;background:#0E1830;box-shadow:var(--sombra)}
+.imagen .tel img{border-radius:25px}
+.imagen .tel.atras{transform:translateY(28px)}
+.imagen .pc{width:100%;border-radius:12px;overflow:hidden;box-shadow:var(--sombra)}
+.etiqueta-img{position:absolute;left:20px;bottom:-16px;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--surface);box-shadow:0 8px 20px -10px rgba(18,28,56,.4);font-size:14px;font-weight:600}
+.etiqueta-img svg{width:18px;height:18px;color:var(--copper)}
+
+/* Roles */
+.roles{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.roles div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.roles dt{font-weight:700}
+.roles dd{margin:0;color:var(--ink-2)}
+@media (max-width:520px){.roles div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* Incluye */
+.incluye{background:var(--surface);border-block:1px solid var(--line)}
+.lista-incluye{margin:40px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:28px 56px}
+@media (min-width:760px){.lista-incluye{grid-template-columns:1fr 1fr}}
+@media (min-width:1080px){.lista-incluye{grid-template-columns:1fr 1fr 1fr}}
+.lista-incluye li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px}
+.lista-incluye svg{width:26px;height:26px;color:var(--indigo);margin-top:2px}
+.lista-incluye b{display:block;font-size:18px;margin-bottom:2px}
+.lista-incluye span{color:var(--ink-3);font-size:16px}
+
+/* Pasos */
+.pasos{margin:44px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;counter-reset:p}
+@media (min-width:860px){.pasos{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
+.pasos li{counter-increment:p;position:relative;padding-top:56px}
+.pasos li:before{content:counter(p);position:absolute;top:0;left:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--indigo);color:#fff;font-weight:800}
+.pasos li:not(:last-child):after{content:"";position:absolute;top:20px;left:52px;right:0;border-top:2px dashed var(--copper-light)}
+@media (max-width:859px){.pasos li:not(:last-child):after{display:none}}
+.pasos b{display:block;font-size:20px;margin-bottom:6px}
+.pasos span{color:var(--ink-2)}
+
+/* Precio */
+.precio{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;padding:40px;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line)}
+@media (min-width:900px){.precio{grid-template-columns:minmax(0,3fr) minmax(0,2fr);padding:56px}}
+.precio h2{max-width:18ch}
+.precio ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:var(--ink-2)}
+.precio li{display:flex;gap:10px}.precio li svg{width:20px;height:20px;color:var(--indigo);flex:none;margin-top:3px}
+.precio .lado{display:flex;flex-direction:column;gap:12px}
+.precio .lado p{margin:0;color:var(--ink-3);font-size:15px}
+
+/* Preguntas */
+.faq{margin:36px 0 0;border-top:1px solid var(--line);max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 2px;font-weight:700;font-size:19px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"";flex:none;width:12px;height:12px;border-right:2.5px solid var(--indigo);border-bottom:2.5px solid var(--indigo);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(-135deg) translateY(-3px)}
+.faq details p{margin:0 0 22px;color:var(--ink-2);max-width:66ch}
+
+/* Cierre */
+.cierre{color:#fff;background:linear-gradient(160deg,var(--raw-1),var(--raw-2));position:relative;overflow:hidden}
+.cierre:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px)}
+.cierre .envoltura{position:relative;padding:88px 0;display:grid;gap:24px;justify-items:start}
+.cierre h2{margin:0;font-weight:800;font-size:clamp(32px,4.6vw,56px);line-height:1.05;letter-spacing:-.03em;max-width:18ch;text-wrap:balance}
+.cierre p{margin:0;color:#DCE3F3;font-size:19px;max-width:52ch}
+.contacto-datos{display:flex;flex-wrap:wrap;gap:8px 22px;color:#C9D3EC;font-size:16px}
+
+.pie{padding:32px 0 48px;color:var(--ink-3);font-size:15px}
+.pie .envoltura{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
+.pie a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+[data-contacto][hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a class="sr" href="#contenido">Ir al contenido</a>
+<header class="cab">
+  <div class="envoltura">
+    <a class="marca" href="#" aria-label="APB ERP, inicio"><i aria-hidden="true">AP</i>APB ERP</a>
+    <nav aria-label="Principal">
+      <a class="lnk" href="#funciones">Funciones</a>
+      <a class="lnk" href="#precio">Precio</a>
+      <a class="lnk" href="#preguntas">Preguntas</a>
+      <a class="btn btn-pri" href="./demo.html">Probar la demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+<section class="portada" aria-labelledby="titulo">
+  <div class="envoltura">
+    <div>
+      <h1 id="titulo">Vende, cobra y controla tu stock <em>en un solo lugar.</em></h1>
+      <p class="sub">APB ERP es el sistema para bodegas, tiendas, ferreterías y distribuidoras del Perú. Funciona en el celular, la tablet y la computadora.</p>
+      <div class="acciones">
+        <a class="btn btn-pri" href="./demo.html">Probar la demo gratis
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-claro" data-contacto="whatsapp" hidden href="#">Hablar por WhatsApp</a>
+      </div>
+      <ul class="garantias">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sin instalar nada</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Demo sin registro</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>En soles y en español</li>
+      </ul>
+    </div>
+    <div class="escena" aria-hidden="true">
+      <div class="pc"><div class="barra"><i></i><i></i><i></i></div><img src="./landing/escritorio-inicio.webp" width="1600" height="1000" alt="" fetchpriority="high"></div>
+      <div class="tel"><img src="./landing/movil-caja.webp" width="780" height="1688" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<section class="rubros envoltura" aria-labelledby="t-rubros">
+  <h2 id="t-rubros">Se adapta a lo que vendes</h2>
+  <p class="intro">Cada negocio pone su nombre, su logo y cómo maneja sus productos. Si vendes por talla, por presentación o por medida, el sistema habla tu idioma.</p>
+  <dl class="tabla-rubros">
+    <div><dt>Bodegas y minimarkets</dt><dd>Unidad y caja con <b>precio distinto</b></dd></div>
+    <div><dt>Ropa y calzado</dt><dd>Stock por <b>talla</b></dd></div>
+    <div><dt>Ferreterías</dt><dd>Por <b>medida</b> o sin variantes</dd></div>
+    <div><dt>Farmacias y boticas</dt><dd>Por <b>presentación</b></dd></div>
+    <div><dt>Distribuidoras</dt><dd>Varios <b>almacenes</b> y pedidos por WhatsApp</dd></div>
+    <div><dt>Librerías y bazares</dt><dd>Catálogo grande con <b>código de barras</b></dd></div>
+  </dl>
+</section>
+
+<section class="seccion envoltura" id="funciones" aria-labelledby="t-funciones">
+  <h2 id="t-funciones">Lo que pasa en tu mostrador, ordenado</h2>
+
+  <article class="funcion">
+    <div class="texto">
+      <h3>Cobra en segundos y cierra la caja sin descuadres</h3>
+      <p>Cada vendedor abre su caja con un fondo. Escanea los productos, cobra y el stock se descuenta solo.</p>
+      <ul class="puntos">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Efectivo, Yape o Plin, tarjeta y transferencia</b>, o varios a la vez, con cálculo del vuelto.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Lector de código de barras</b> USB o la cámara del celular.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Cierre con conteo de billetes y monedas</b>: si no cuadra, se anota por qué. Ticket de venta y de cierre en impresora de 80 mm.</span></li>
+      </ul>
+    </div>
+    <div class="imagen">
+      <div class="tel atras"><img src="./landing/movil-pedido.webp" width="780" height="1688" alt="Pantalla de nuevo pedido con productos escaneados y precios por unidad y por caja" loading="lazy"></div>
+      <div class="tel"><img src="./landing/movil-caja.webp" width="780" height="1688" alt="Pantalla de caja abierta con el efectivo esperado y los cobros del turno por medio de pago" loading="lazy"></div>
+    </div>
+  </article>
+
+  <article class="funcion inv">
+    <div class="texto">
+      <h3>Sabes cuánto hay de cada producto en cada tienda</h3>
+      <p>El inventario se mueve con cada venta, devolución y compra. Nadie tiene que actualizar una hoja de Excel.</p>
+      <ul class="puntos">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Alertas de stock bajo y agotado</b> según lo que vendes por día.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Órdenes de compra a proveedores</b> que suman stock al recibir la mercadería.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Carga tu catálogo desde Excel</b> en minutos.</span></li>
+      </ul>
+    </div>
+    <div class="imagen cobre">
+      <div class="pc"><img src="./landing/escritorio-inventario.webp" width="1600" height="1000" alt="Inventario en computadora con unidades en stock, stock bajo, valor del inventario y existencias por presentación" loading="lazy"></div>
+      <span class="etiqueta-img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6v12M7 6v12M11 6v12M14 6v12M18 6v12M20 6v12"/></svg>Código de barras incluido</span>
+    </div>
+  </article>
+
+  <article class="funcion">
+    <div class="texto">
+      <h3>Mira cómo va el negocio desde el celular</h3>
+      <p>Ventas del día, margen, ticket promedio, canales que crecen y productos que se estancan. Con un resumen en PDF para tus socios.</p>
+      <ul class="puntos">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Comparado con el periodo anterior</b>, para saber si vas mejor o peor.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Ventas por tienda y por canal</b>: mostrador, WhatsApp, delivery o web.</span></li>
+      </ul>
+    </div>
+    <div class="imagen">
+      <div class="pc"><img src="./landing/escritorio-reportes.webp" width="1600" height="1000" alt="Reportes con ingresos, pedidos, utilidad, ticket promedio y rentabilidad por producto" loading="lazy"></div>
+    </div>
+  </article>
+
+  <article class="funcion inv">
+    <div class="texto">
+      <h3>Cada persona ve solo lo suyo</h3>
+      <p>Tus vendedores no ven los costos ni las otras tiendas. La base de datos lo hace cumplir, no solo la pantalla, y cada operación queda registrada.</p>
+    </div>
+    <dl class="roles">
+      <div><dt>Dueño</dt><dd>Todo: ventas, márgenes, todas las tiendas y la configuración.</dd></div>
+      <div><dt>Gerente</dt><dd>Reportes y operación de todas las ubicaciones.</dd></div>
+      <div><dt>Vendedor</dt><dd>Su caja y las ventas de su tienda.</dd></div>
+      <div><dt>Almacén</dt><dd>Inventario, productos y órdenes de compra de su almacén.</dd></div>
+    </dl>
+  </article>
+</section>
+
+<section class="incluye" aria-labelledby="t-incluye">
+  <div class="envoltura seccion">
+    <h2 id="t-incluye">Y además</h2>
+    <ul class="lista-incluye">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M21.5 20c-.5-2.4-1.8-4.1-3.6-4.9"/></svg><div><b>Clientes y recompra</b><span>Quién compra, cuánto y cada cuánto.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13v10H3zM16 10h3.5L22 13v4h-6M7 19.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM18 19.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg><div><b>Proveedores</b><span>Contactos, condiciones de pago y lo que les compras.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></svg><div><b>Se instala como app</b><span>En el celular o la computadora, desde el navegador.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><div><b>Exporta todo</b><span>Ventas, inventario y reportes a Excel o PDF.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><div><b>Historial de operaciones</b><span>Quién hizo qué y cuándo, para resolver dudas rápido.</span></div></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg><div><b>Tus datos, aparte</b><span>Cada negocio tiene su propia base de datos.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="seccion envoltura" aria-labelledby="t-pasos">
+  <h2 id="t-pasos">Empezar es simple</h2>
+  <ol class="pasos">
+    <li><b>Pruébalo hoy</b><span>Entra a la demo, vende, abre y cierra una caja. No pide registro.</span></li>
+    <li><b>Lo dejamos listo para ti</b><span>Ponemos tu nombre, tu logo, tus tiendas y cargamos tus productos desde Excel.</span></li>
+    <li><b>Empiezas a vender</b><span>Creas a tu equipo con sus permisos y desde el primer día ves tus números.</span></li>
+  </ol>
+</section>
+
+<section class="envoltura" id="precio" aria-labelledby="t-precio">
+  <div class="precio">
+    <div>
+      <h2 id="t-precio">Un precio según el tamaño de tu negocio</h2>
+      <p class="intro">Cotizamos según cuántas tiendas, almacenes y usuarios necesitas.</p>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Todas las funciones que ves en la demo</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tu nombre, tu logo y tus productos</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Usuarios con permisos para todo tu equipo</li>
+      </ul>
+    </div>
+    <div class="lado">
+      <a class="btn btn-indigo" data-contacto="whatsapp" hidden href="#">Pedir una cotización</a>
+      <a class="btn btn-borde" data-contacto="correo" hidden href="#">Escribir un correo</a>
+      <a class="btn btn-borde" href="./demo.html">Probar la demo primero</a>
+    </div>
+  </div>
+</section>
+
+<section class="seccion envoltura" id="preguntas" aria-labelledby="t-faq">
+  <h2 id="t-faq">Preguntas frecuentes</h2>
+  <div class="faq">
+    <details><summary>¿Tengo que instalar algo?</summary><p>No. Funciona en el navegador del celular, la tablet o la computadora. Si quieres, se instala como una app con su ícono, sin pasar por la tienda de aplicaciones.</p></details>
+    <details><summary>¿Emite boletas y facturas electrónicas?</summary><p>Todavía no. Hoy emite notas de venta y tickets para impresora térmica. La facturación electrónica con SUNAT está en el plan; si la necesitas, cuéntanos y te decimos cómo la resolvemos para tu caso.</p></details>
+    <details><summary>¿Puedo usar un lector de código de barras?</summary><p>Sí. Cualquier lector USB que escriba el código funciona en la pantalla de venta. En celulares Android también puedes escanear con la cámara.</p></details>
+    <details><summary>¿Puedo vender por unidad y por caja con precios distintos?</summary><p>Sí. Activas las variantes (por ejemplo «Presentación»), defines «Unidad» y «Caja» y le pones a cada una su precio y su stock.</p></details>
+    <details><summary>Tengo mis productos en Excel, ¿los tengo que escribir uno por uno?</summary><p>No. Descargas la plantilla, pegas tus productos, la guardas como CSV y la subes. El sistema revisa cada fila antes de importar.</p></details>
+    <details><summary>¿Qué pasa si se va el internet?</summary><p>El sistema necesita internet para registrar ventas, porque así el stock queda bien en todas las tiendas. Con los datos del celular basta.</p></details>
+    <details><summary>¿Mis datos están seguros?</summary><p>Cada negocio tiene su propia base de datos. Los permisos de cada persona los hace cumplir la base de datos y cada operación queda registrada con quién la hizo.</p></details>
+  </div>
+</section>
+
+<section class="cierre" aria-labelledby="t-cierre">
+  <div class="envoltura">
+    <h2 id="t-cierre">Pruébalo ahora con un negocio de ejemplo</h2>
+    <p>Registra una venta, abre la caja, mira el inventario y entra como vendedora para ver lo que ve tu equipo. No se guarda nada.</p>
+    <div class="acciones">
+      <a class="btn btn-pri" href="./demo.html">Abrir la demo</a>
+      <a class="btn btn-claro" data-contacto="whatsapp" hidden href="#">Escribir por WhatsApp</a>
+    </div>
+    <p class="contacto-datos"><span data-contacto="correo-texto" hidden></span><span data-contacto="tel-texto" hidden></span></p>
+  </div>
+</section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <span>© 2026 APB ERP · Hecho por APBCode en Perú</span>
+    <a href="./demo.html">Demo</a>
+  </div>
+</footer>
+
+<script>
+// Datos de contacto: complétalos para mostrar los botones de WhatsApp y correo.
+const APB_CONTACTO = { whatsapp: "", correo: "" };
+(function () {
+  const wa = (APB_CONTACTO.whatsapp || "").replace(/\D/g, ""), correo = (APB_CONTACTO.correo || "").trim();
+  const msg = encodeURIComponent("Hola, vi APB ERP y me interesa para mi negocio.");
+  document.querySelectorAll("[data-contacto]").forEach(el => {
+    const t = el.dataset.contacto;
+    if (t === "whatsapp" && wa) { el.href = "https://wa.me/" + wa + "?text=" + msg; el.target = "_blank"; el.rel = "noopener"; el.hidden = false; }
+    if (t === "correo" && correo) { el.href = "mailto:" + correo + "?subject=" + encodeURIComponent("APB ERP para mi negocio"); el.hidden = false; }
+    if (t === "correo-texto" && correo) { el.textContent = correo; el.hidden = false; }
+    if (t === "tel-texto" && wa) { el.textContent = "WhatsApp +" + wa; el.hidden = false; }
+  });
+})();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -30,7 +30,7 @@
   // ── Datos de ejemplo ──
   function crearDatos() {
     const S = {};
-    S.empresa = [{ id: 1, razon_social: 'Comercial Aurora E.I.R.L.', nombre_comercial: 'Market Aurora', ruc: '20600000001', direccion: 'Av. Los Próceres 820, Lima', telefono: '999 000 111', correo: 'ventas@ejemplo.pe', logo_url: null, stock_bajo: 12, riesgo_unidades: 8, riesgo_dias: 3, tallas: ['Única'], usa_variantes: false, variante_nombre: 'Presentación', actualizado_en: hace(20) }];
+    S.empresa = [{ id: 1, razon_social: 'Comercial Aurora E.I.R.L.', nombre_comercial: 'Market Aurora', ruc: '20600000001', direccion: 'Av. Los Próceres 820, Lima', telefono: '999 000 111', correo: 'ventas@ejemplo.pe', logo_url: null, stock_bajo: 12, riesgo_unidades: 8, riesgo_dias: 3, tallas: ['Unidad', 'Caja'], usa_variantes: true, variante_nombre: 'Presentación', actualizado_en: hace(20) }];
     S.almacenes = [
       { id: 1, nombre: 'Almacén Principal', tipo: 'almacen', direccion: 'Av. Argentina 2500, Lima', activo: true },
       { id: 2, nombre: 'Tienda Centro', tipo: 'tienda', direccion: 'Jr. de la Unión 410, Lima', activo: true },
@@ -61,13 +61,13 @@
     let img = 1, inv = 1;
     catalogo.forEach(([sku, nombre, modelo, cat, color, precio, tipo, tono], i) => {
       const id = i + 1;
-      S.productos.push({ id, sku, nombre, modelo, categoria: cat, color, precio, costo: r2(precio * 0.72), imagen_url: '', activo: true, actualizado_en: hace(entre(1, 30)) });
+      S.productos.push({ id, sku, nombre, modelo, categoria: cat, color, precio, costo: r2(precio * 0.72), imagen_url: '', activo: true, actualizado_en: hace(entre(1, 30)), precios_variante: { Caja: r2(precio * 11) }, codigo_barras: '77500000' + String(10000 + id * 7).slice(-5) });
       const f = fondos[i % fondos.length];
       S.producto_imagenes.push({ id: img++, producto_id: id, url: foto(tono, f, tipo, false), orden: 0, creado_en: hace(40) });
       S.producto_imagenes.push({ id: img++, producto_id: id, url: foto(tono, '#DEE3EE', tipo, true), orden: 1, creado_en: hace(40) });
-      for (const talla of ['Única']) for (const a of [1, 2, 3]) {
-        let c = a === 1 ? entre(60, 240) : entre(8, 60);
-        if (id % 5 === 0 && a !== 1) c = entre(0, 6);
+      for (const talla of ['Unidad', 'Caja']) for (const a of [1, 2, 3]) {
+        let c = talla === 'Unidad' ? (a === 1 ? entre(60, 240) : entre(8, 60)) : (a === 1 ? entre(10, 40) : entre(0, 8));
+        if (id % 5 === 0 && a !== 1) c = entre(0, talla === 'Unidad' ? 6 : 1);
         S.inventario.push({ id: inv++, producto_id: id, talla, cantidad: c, almacen_id: a });
       }
     });
@@ -102,13 +102,14 @@
         const enTienda = alm !== 1;
         const est = d === 0 && azar() < 0.3 ? 'Pendiente' : azar() < 0.04 ? 'Devuelta' : azar() < 0.02 ? 'Cancelada' : 'Completada';
         const items = []; const n = azar() < 0.25 ? 2 : 1;
-        for (let j = 0; j < n; j++) { const p = uno(S.productos); items.push({ p, talla: 'Única', cantidad: uno([1, 1, 1, 2, 2, 3, 6]) }); }
-        const total = r2(items.reduce((a, x) => a + x.p.precio * x.cantidad, 0));
+        for (let j = 0; j < n; j++) { const p = uno(S.productos); { const caja = azar() < 0.12; items.push({ p, talla: caja ? 'Caja' : 'Unidad', cantidad: caja ? 1 : uno([1, 1, 1, 2, 2, 3, 6]) }); } }
+        const pu = x => x.talla === 'Caja' ? x.p.precios_variante.Caja : x.p.precio;
+        const total = r2(items.reduce((a, x) => a + pu(x) * x.cantidad, 0));
         const turno = enTienda ? turnoDe[d + '-' + alm] : null;
         const id = vid++, fecha = hace(d, entre(10, 20), entre(0, 59));
         if (d === 0 && new Date(fecha) > new Date()) continue;
         S.ventas.push({ id, codigo: 'V-' + String(id).padStart(4, '0'), cliente_id: entre(1, S.clientes.length), canal_id: canal, almacen_id: alm, estado: est, total, fecha, registrado_por: null, turno_id: turno ? turno.id : null });
-        items.forEach(x => S.venta_items.push({ id: iid++, venta_id: id, producto_id: x.p.id, talla: x.talla, cantidad: x.cantidad, precio_unitario: x.p.precio }));
+        items.forEach(x => S.venta_items.push({ id: iid++, venta_id: id, producto_id: x.p.id, talla: x.talla, cantidad: x.cantidad, precio_unitario: pu(x) }));
         if (turno || azar() < 0.7) {
           const m = turno ? uno(metodos) : uno(['yape_plin', 'transferencia', 'tarjeta']);
           if (turno && m === 'efectivo' && azar() < 0.2) {
@@ -139,7 +140,7 @@
     S.ordenes_compra = []; S.orden_compra_items = [];
     [[1, 'Recibida', 30], [3, 'Recibida', 18], [3, 'Enviada', 6], [2, 'Enviada', 3], [4, 'Borrador', 1]].forEach(([prov, estado, d], i) => {
       const id = i + 1; let total = 0;
-      for (let k = 0; k < entre(2, 4); k++) { const p = uno(S.productos), c = entre(24, 120), cu = p.costo; total += c * cu; S.orden_compra_items.push({ id: S.orden_compra_items.length + 1, orden_compra_id: id, producto_id: p.id, talla: 'Única', cantidad: c, costo_unitario: cu, cantidad_recibida: estado === 'Recibida' ? c : 0 }); }
+      for (let k = 0; k < entre(2, 4); k++) { const p = uno(S.productos), c = entre(24, 120), cu = p.costo; total += c * cu; S.orden_compra_items.push({ id: S.orden_compra_items.length + 1, orden_compra_id: id, producto_id: p.id, talla: 'Unidad', cantidad: c, costo_unitario: cu, cantidad_recibida: estado === 'Recibida' ? c : 0 }); }
       S.ordenes_compra.push({ id, codigo: 'OC-' + String(id).padStart(4, '0'), proveedor_id: prov, almacen_id: 1, estado, total: r2(total), fecha: hace(d), fecha_recepcion: estado === 'Recibida' ? hace(d - 2) : null, notas: null, registrado_por: null });
     });
     S.registro_eventos = []; S.perfiles = [];

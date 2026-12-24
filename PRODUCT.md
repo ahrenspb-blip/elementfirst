@@ -77,10 +77,20 @@ Cada cliente configura su nombre, logo, datos fiscales, alertas de stock y varia
 ## Evidence on Hand
 
 - El primer cliente (una marca de denim) dejó de usar el sistema; sus datos de prueba se van a vaciar para el próximo cliente.
-- La demo pública (`demo.html`) usa un minimarket ficticio sin variantes, con datos simulados en el navegador.
-  - Es la portada pública mientras no haya un cliente: la dirección principal (`/`) redirige temporalmente a `/demo.html`. La app real sigue en `/index.html`; quitar la redirección de `vercel.json` cuando haya un cliente con base de datos.
+- La demo pública (`demo.html`) usa un minimarket ficticio con la variante «Presentación» (Unidad y Caja, con precio de caja), con datos simulados en el navegador.
+  - La dirección principal (`/`) redirige temporalmente a la página de presentación `/inicio.html` (con capturas en `landing/` e imagen para compartir `landing/og.png`), que lleva a `/demo.html`. Los botones de WhatsApp y correo aparecen al completar `APB_CONTACTO` en `inicio.html`. La app real sigue en `/index.html`; quitar la redirección de `vercel.json` cuando haya un cliente con base de datos.
   - La demo trae una barra con «Ver como» (administrador, gerente, vendedora de tienda, almacén), un recorrido guiado y «Reiniciar». El personal de una tienda solo ve su ubicación, igual que con las reglas de la base real.
 - No hay testimonios, métricas públicas ni fotos de producto profesionales. No inventarlos.
+
+## Funciones recientes
+
+- **Precio por variante:** `productos.precios_variante` (jsonb), por ejemplo Unidad S/ 2 y Caja S/ 20. Si falta un valor se usa el precio general. En el pedido, el precio sigue a la variante mientras el vendedor no lo cambie a mano.
+- **Código de barras:** `productos.codigo_barras` (único). En el pedido hay un campo para lector USB y, en Android, un botón de cámara (BarcodeDetector). Si un producto no tiene código, se busca por SKU; `SKU-Caja` agrega directamente esa variante.
+- **Ticket de venta de 80 mm:** se imprime desde el detalle de la venta y se ofrece al registrar una venta en tienda. Es una nota de venta, no un comprobante electrónico.
+- **Importar productos:** plantilla CSV (`;` o `,`), revisión por fila y carga; si el SKU existe se actualiza. El stock entra con órdenes de compra.
+- **Cliente opcional en tienda:** sin nombre se registra como «Cliente varios».
+- **Pruebas automáticas:** `pruebas/` (Playwright y axe) corre en GitHub Actions en cada PR: demo, roles, funciones nuevas, portada, accesibilidad y desbordes.
+- Migraciones pendientes de aplicar cuando haya base de datos: `20261224120000_empresa_variantes.sql` y `20261225090000_productos_precios_barras.sql`.
 
 ## Product Principles
 
