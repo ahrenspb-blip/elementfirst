@@ -78,6 +78,8 @@ Cada cliente configura su nombre, logo, datos fiscales, alertas de stock y varia
 
 - El primer cliente (una marca de denim) dejó de usar el sistema; sus datos de prueba se van a vaciar para el próximo cliente.
 - La demo pública (`demo.html`) usa un minimarket ficticio sin variantes, con datos simulados en el navegador.
+  - Es la portada pública mientras no haya un cliente: la dirección principal (`/`) redirige temporalmente a `/demo.html`. La app real sigue en `/index.html`; quitar la redirección de `vercel.json` cuando haya un cliente con base de datos.
+  - La demo trae una barra con «Ver como» (administrador, gerente, vendedora de tienda, almacén), un recorrido guiado y «Reiniciar». El personal de una tienda solo ve su ubicación, igual que con las reglas de la base real.
 - No hay testimonios, métricas públicas ni fotos de producto profesionales. No inventarlos.
 
 ## Product Principles
