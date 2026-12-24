@@ -1,4 +1,4 @@
-// Demo pública de Element First ERP: la misma app, con una base de datos simulada en el navegador.
+// Demo pública de APB ERP: la misma app, con una base de datos simulada en el navegador.
 // No se conecta a Supabase ni a ningún servidor: todo vive en memoria y se reinicia al recargar.
 // demo/generar.py inserta este archivo en demo.html junto con una copia de index.html.
 (function () {
@@ -15,14 +15,13 @@
 
   // ── Fotos de producto dibujadas (SVG) para no usar fotos reales ──
   function foto(color, fondo, tipo, vista) {
-    const sombra = 'rgba(0,0,0,.18)', costura = '#E2A577';
+    const sombra = 'rgba(0,0,0,.18)', costura = '#C8553D';
     const piezas = {
-      jean: `<path d="M210 150h180l18 520h-96l-22-360-22 360h-96z" fill="${color}"/><path d="M210 150h180v40H210z" fill="${sombra}"/><path d="M300 190v120" stroke="${costura}" stroke-width="4" stroke-dasharray="10 8"/><circle cx="300" cy="172" r="7" fill="${costura}"/>`,
-      short: `<path d="M200 220h200l14 260h-100l-14-140-14 140H186z" fill="${color}"/><path d="M200 220h200v40H200z" fill="${sombra}"/><path d="M186 480l-6 18h104l4-18zM314 480l2 18h104l-6-18z" fill="${color}" opacity=".8"/><circle cx="300" cy="242" r="7" fill="${costura}"/>`,
-      falda: `<path d="M220 190h160l70 430H150z" fill="${color}"/><path d="M220 190h160v40H220z" fill="${sombra}"/><path d="M300 230v390" stroke="${costura}" stroke-width="4" stroke-dasharray="10 8"/><circle cx="300" cy="212" r="7" fill="${costura}"/>`,
-      casaca: `<path d="M210 170l-90 60 30 330h300l30-330-90-60-45 40h-90z" fill="${color}"/><path d="M300 210v350" stroke="${sombra}" stroke-width="10"/><path d="M230 300h50v50h-50zM320 300h50v50h-50z" fill="${sombra}"/><circle cx="300" cy="260" r="6" fill="${costura}"/><circle cx="300" cy="330" r="6" fill="${costura}"/><circle cx="300" cy="400" r="6" fill="${costura}"/>`,
-      camisa: `<path d="M220 170l-80 50 26 120 34-10v270h200V330l34 10 26-120-80-50-40 30h-80z" fill="${color}"/><path d="M300 200v360" stroke="${sombra}" stroke-width="6"/><path d="M260 170l40 40 40-40" fill="none" stroke="${sombra}" stroke-width="8"/><circle cx="300" cy="280" r="5" fill="${costura}"/><circle cx="300" cy="360" r="5" fill="${costura}"/><circle cx="300" cy="440" r="5" fill="${costura}"/>`,
-      overol: `<path d="M235 150h130v170h40l14 360h-96l-23-300-23 300h-96l14-360h40z" fill="${color}"/><path d="M225 150v-40h20v40zM355 150v-40h20v40z" fill="${color}"/><path d="M255 200h90v70h-90z" fill="${sombra}"/><circle cx="250" cy="160" r="8" fill="${costura}"/><circle cx="350" cy="160" r="8" fill="${costura}"/>`,
+      bolsa: `<path d="M190 200h220l30 460H160z" fill="${color}"/><path d="M190 200h220v50H190z" fill="${sombra}"/><rect x="220" y="360" width="160" height="120" rx="14" fill="#fff" opacity=".85"/><path d="M250 420h100" stroke="${costura}" stroke-width="10" stroke-linecap="round"/>`,
+      botella: `<path d="M270 130h60v70l40 60v400H230V260l40-60z" fill="${color}"/><rect x="262" y="110" width="76" height="34" rx="8" fill="${sombra}"/><rect x="240" y="380" width="120" height="140" rx="10" fill="#fff" opacity=".85"/><path d="M262 450h76" stroke="${costura}" stroke-width="10" stroke-linecap="round"/>`,
+      lata: `<rect x="200" y="300" width="200" height="260" rx="26" fill="${color}"/><ellipse cx="300" cy="300" rx="100" ry="26" fill="${sombra}"/><rect x="220" y="370" width="160" height="110" rx="10" fill="#fff" opacity=".85"/><path d="M250 425h100" stroke="${costura}" stroke-width="10" stroke-linecap="round"/>`,
+      caja: `<path d="M170 250l130-60 130 60v330l-130 60-130-60z" fill="${color}"/><path d="M300 310v330l130-60V250z" fill="${sombra}"/><path d="M170 250l130 60 130-60" fill="none" stroke="#fff" stroke-width="6" opacity=".6"/><rect x="195" y="360" width="80" height="90" rx="8" fill="#fff" opacity=".85"/>`,
+      rollo: `<rect x="180" y="250" width="240" height="320" rx="30" fill="${color}"/><ellipse cx="300" cy="250" rx="120" ry="34" fill="#fff" opacity=".7"/><ellipse cx="300" cy="250" rx="34" ry="12" fill="${sombra}"/><rect x="210" y="380" width="180" height="90" rx="10" fill="#fff" opacity=".85"/>`,
     };
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><rect width="600" height="800" fill="${fondo}"/>${vista ? `<circle cx="300" cy="400" r="290" fill="#fff" opacity=".35"/>` : ''}<g transform="${vista ? 'translate(300 400) scale(1.35) translate(-300 -400)' : ''}">${piezas[tipo]}</g></svg>`;
     return 'data:image/svg+xml,' + encodeURIComponent(svg);
@@ -31,44 +30,44 @@
   // ── Datos de ejemplo ──
   function crearDatos() {
     const S = {};
-    S.empresa = [{ id: 1, razon_social: 'Element First S.A.C.', nombre_comercial: 'Element First', ruc: '20600000001', direccion: 'Jr. Gamarra 1234, La Victoria, Lima', telefono: '999 000 111', correo: 'ventas@ejemplo.pe', logo_url: null, stock_bajo: 6, riesgo_unidades: 4, riesgo_dias: 3, tallas: ['28', '30', '32', '34', '36'], actualizado_en: hace(20) }];
+    S.empresa = [{ id: 1, razon_social: 'Comercial Aurora E.I.R.L.', nombre_comercial: 'Market Aurora', ruc: '20600000001', direccion: 'Av. Los Próceres 820, Lima', telefono: '999 000 111', correo: 'ventas@ejemplo.pe', logo_url: null, stock_bajo: 12, riesgo_unidades: 8, riesgo_dias: 3, tallas: ['Única'], usa_variantes: false, variante_nombre: 'Presentación', actualizado_en: hace(20) }];
     S.almacenes = [
       { id: 1, nombre: 'Almacén Principal', tipo: 'almacen', direccion: 'Av. Argentina 2500, Lima', activo: true },
-      { id: 2, nombre: 'Tienda Gamarra', tipo: 'tienda', direccion: 'Jr. Gamarra 1234, La Victoria', activo: true },
-      { id: 3, nombre: 'Tienda San Isidro', tipo: 'tienda', direccion: 'Av. Conquistadores 450, San Isidro', activo: true },
+      { id: 2, nombre: 'Tienda Centro', tipo: 'tienda', direccion: 'Jr. de la Unión 410, Lima', activo: true },
+      { id: 3, nombre: 'Tienda Norte', tipo: 'tienda', direccion: 'Av. Universitaria 3100, Los Olivos', activo: true },
     ];
     S.canales = [
       { id: 1, nombre: 'Tienda física', color: '#2B4680', activo: true },
       { id: 2, nombre: 'WhatsApp', color: '#2F7A58', activo: true },
-      { id: 3, nombre: 'Instagram', color: '#A65A24', activo: true },
+      { id: 3, nombre: 'Delivery', color: '#A65A24', activo: true },
       { id: 4, nombre: 'Web', color: '#6B4F8E', activo: true },
     ];
     const catalogo = [
-      ['EF-JMC', 'Jean Mom Celeste', 'Mom', 'Jean', 'Celeste', 149, 'jean', '#8BA0D6'],
-      ['EF-JWL', 'Jean Wide Leg Azul', 'Wide Leg', 'Jean', 'Azul', 169, 'jean', '#3F5A93'],
-      ['EF-JSN', 'Jean Skinny Negro', 'Skinny', 'Jean', 'Negro', 139, 'jean', '#2A2C33'],
-      ['EF-JRV', 'Jean Recto Vintage', 'Recto', 'Jean', 'Azul vintage', 159, 'jean', '#5D79AE'],
-      ['EF-JCO', 'Jean Cargo Oversize', 'Cargo', 'Jean', 'Gris', 189, 'jean', '#6F7480'],
-      ['EF-JAW', 'Jean Acid Wash Azul', 'Acid Wash', 'Jean', 'Azul claro', 172, 'jean', '#9FB3DB'],
-      ['EF-JBG', 'Jean Baggy Gris', 'Baggy', 'Jean', 'Gris claro', 165, 'jean', '#9A9EA8'],
-      ['EF-SDD', 'Short Denim Destroyed', 'Short', 'Short', 'Celeste', 89, 'short', '#7E95C9'],
-      ['EF-FDM', 'Falda Denim Midi', 'Midi', 'Falda', 'Azul', 119, 'falda', '#45619A'],
-      ['EF-CDO', 'Casaca Denim Oversize', 'Oversize', 'Casaca', 'Azul medio', 219, 'casaca', '#4C69A3'],
-      ['EF-CDC', 'Camisa Denim Clásica', 'Clásica', 'Camisa', 'Celeste', 129, 'camisa', '#88A0D2'],
-      ['EF-ODN', 'Overol Denim', 'Overol', 'Overol', 'Azul oscuro', 199, 'overol', '#2E4677'],
+      ['AR-001', 'Arroz extra 5 kg', 'Bolsa 5 kg', 'Abarrotes', null, 24.9, 'bolsa', '#E9DFC6'],
+      ['AC-002', 'Aceite vegetal 1 L', 'Botella 1 L', 'Abarrotes', null, 11.5, 'botella', '#E6C34A'],
+      ['LE-003', 'Leche evaporada 400 g', 'Lata 400 g', 'Lácteos', null, 4.2, 'lata', '#3E6FB0'],
+      ['AZ-004', 'Azúcar rubia 1 kg', 'Bolsa 1 kg', 'Abarrotes', null, 4.8, 'bolsa', '#C9A27A'],
+      ['FI-005', 'Fideos spaghetti 500 g', 'Bolsa 500 g', 'Abarrotes', null, 3.5, 'bolsa', '#D9B44A'],
+      ['AT-006', 'Atún en trozos 170 g', 'Lata 170 g', 'Conservas', null, 6.9, 'lata', '#2F7A8C'],
+      ['CA-007', 'Café instantáneo 200 g', 'Frasco 200 g', 'Desayuno', null, 18.9, 'botella', '#5B3A29'],
+      ['GA-008', 'Gaseosa 3 L', 'Botella 3 L', 'Bebidas', null, 10.5, 'botella', '#B8323A'],
+      ['AG-009', 'Agua mineral 2.5 L', 'Botella 2.5 L', 'Bebidas', null, 3.8, 'botella', '#8CC3E6'],
+      ['DE-010', 'Detergente 2 kg', 'Bolsa 2 kg', 'Limpieza', null, 21.9, 'bolsa', '#4C69A3'],
+      ['PH-011', 'Papel higiénico x12', 'Paquete x12', 'Limpieza', null, 15.9, 'rollo', '#F1F1EE'],
+      ['GS-012', 'Galletas surtidas x6', 'Caja x6', 'Snacks', null, 5.5, 'caja', '#D7843E'],
     ];
     const fondos = ['#F4F2EC', '#EDF0F7', '#F8F7F3', '#EFEAE0'];
     S.productos = []; S.producto_imagenes = []; S.inventario = [];
     let img = 1, inv = 1;
     catalogo.forEach(([sku, nombre, modelo, cat, color, precio, tipo, tono], i) => {
       const id = i + 1;
-      S.productos.push({ id, sku, nombre, modelo, categoria: cat, color, precio, costo: Math.round(precio * 0.44), imagen_url: '', activo: true, actualizado_en: hace(entre(1, 30)) });
+      S.productos.push({ id, sku, nombre, modelo, categoria: cat, color, precio, costo: r2(precio * 0.72), imagen_url: '', activo: true, actualizado_en: hace(entre(1, 30)) });
       const f = fondos[i % fondos.length];
       S.producto_imagenes.push({ id: img++, producto_id: id, url: foto(tono, f, tipo, false), orden: 0, creado_en: hace(40) });
       S.producto_imagenes.push({ id: img++, producto_id: id, url: foto(tono, '#DEE3EE', tipo, true), orden: 1, creado_en: hace(40) });
-      for (const talla of ['28', '30', '32', '34', '36']) for (const a of [1, 2, 3]) {
-        let c = a === 1 ? entre(8, 40) : entre(0, 12);
-        if ((id + Number(talla)) % 11 === 0 && a !== 1) c = 0;
+      for (const talla of ['Única']) for (const a of [1, 2, 3]) {
+        let c = a === 1 ? entre(60, 240) : entre(8, 60);
+        if (id % 5 === 0 && a !== 1) c = entre(0, 6);
         S.inventario.push({ id: inv++, producto_id: id, talla, cantidad: c, almacen_id: a });
       }
     });
@@ -103,7 +102,7 @@
         const enTienda = alm !== 1;
         const est = d === 0 && azar() < 0.3 ? 'Pendiente' : azar() < 0.04 ? 'Devuelta' : azar() < 0.02 ? 'Cancelada' : 'Completada';
         const items = []; const n = azar() < 0.25 ? 2 : 1;
-        for (let j = 0; j < n; j++) { const p = uno(S.productos); items.push({ p, talla: uno(['28', '30', '30', '32', '32', '34', '36']), cantidad: azar() < 0.15 ? 2 : 1 }); }
+        for (let j = 0; j < n; j++) { const p = uno(S.productos); items.push({ p, talla: 'Única', cantidad: uno([1, 1, 1, 2, 2, 3, 6]) }); }
         const total = r2(items.reduce((a, x) => a + x.p.precio * x.cantidad, 0));
         const turno = enTienda ? turnoDe[d + '-' + alm] : null;
         const id = vid++, fecha = hace(d, entre(10, 20), entre(0, 59));
@@ -132,15 +131,15 @@
       }
     }
     S.proveedores = [
-      { id: 1, nombre: 'Denim Norte S.A.C.', ruc: '20500000011', contacto: 'Rosa Medina', telefono: '988 000 001', email: 'pedidos@ejemplo-denim.pe', condiciones: '30 días', rubro: 'Tela / denim', plazo_pago_dias: 30, activo: true },
-      { id: 2, nombre: 'Lavandería Industrial Lima', ruc: '20500000022', contacto: 'Jorge Castro', telefono: '988 000 002', email: 'contacto@ejemplo-lavanderia.pe', condiciones: 'Contado', rubro: 'Lavandería', plazo_pago_dias: 0, activo: true },
-      { id: 3, nombre: 'Taller de Confección Gamarra', ruc: '10400000033', contacto: 'Milagros Soto', telefono: '988 000 003', email: null, condiciones: '15 días', rubro: 'Confección', plazo_pago_dias: 15, activo: true },
-      { id: 4, nombre: 'Avíos y Botones del Perú', ruc: '20500000044', contacto: 'Pedro Aguilar', telefono: '988 000 004', email: 'ventas@ejemplo-avios.pe', condiciones: '30 días', rubro: 'Avíos y accesorios', plazo_pago_dias: 30, activo: true },
+      { id: 1, nombre: 'Distribuidora del Norte S.A.C.', ruc: '20500000011', contacto: 'Rosa Medina', telefono: '988 000 001', email: 'pedidos@ejemplo-distribuidora.pe', condiciones: '30 días', rubro: 'Mercadería', plazo_pago_dias: 30, activo: true },
+      { id: 2, nombre: 'Bebidas Andinas S.A.', ruc: '20500000022', contacto: 'Jorge Castro', telefono: '988 000 002', email: 'contacto@ejemplo-bebidas.pe', condiciones: 'Contado', rubro: 'Mercadería', plazo_pago_dias: 0, activo: true },
+      { id: 3, nombre: 'Limpieza Total E.I.R.L.', ruc: '10400000033', contacto: 'Milagros Soto', telefono: '988 000 003', email: null, condiciones: '15 días', rubro: 'Mercadería', plazo_pago_dias: 15, activo: true },
+      { id: 4, nombre: 'Transportes Rápidos Lima', ruc: '20500000044', contacto: 'Pedro Aguilar', telefono: '988 000 004', email: 'ventas@ejemplo-transportes.pe', condiciones: '30 días', rubro: 'Transporte y logística', plazo_pago_dias: 30, activo: true },
     ];
     S.ordenes_compra = []; S.orden_compra_items = [];
     [[1, 'Recibida', 30], [3, 'Recibida', 18], [3, 'Enviada', 6], [2, 'Enviada', 3], [4, 'Borrador', 1]].forEach(([prov, estado, d], i) => {
       const id = i + 1; let total = 0;
-      for (let k = 0; k < entre(2, 4); k++) { const p = uno(S.productos), c = entre(10, 40), cu = p.costo; total += c * cu; S.orden_compra_items.push({ id: S.orden_compra_items.length + 1, orden_compra_id: id, producto_id: p.id, talla: uno(['28', '30', '32', '34']), cantidad: c, costo_unitario: cu, cantidad_recibida: estado === 'Recibida' ? c : 0 }); }
+      for (let k = 0; k < entre(2, 4); k++) { const p = uno(S.productos), c = entre(24, 120), cu = p.costo; total += c * cu; S.orden_compra_items.push({ id: S.orden_compra_items.length + 1, orden_compra_id: id, producto_id: p.id, talla: 'Única', cantidad: c, costo_unitario: cu, cantidad_recibida: estado === 'Recibida' ? c : 0 }); }
       S.ordenes_compra.push({ id, codigo: 'OC-' + String(id).padStart(4, '0'), proveedor_id: prov, almacen_id: 1, estado, total: r2(total), fecha: hace(d), fecha_recepcion: estado === 'Recibida' ? hace(d - 2) : null, notas: null, registrado_por: null });
     });
     S.registro_eventos = []; S.perfiles = [];
@@ -330,7 +329,7 @@
       document.documentElement.dataset.listo = '1';
       let visto = false; try { visto = !!sessionStorage.getItem('ef-demo-visto'); sessionStorage.setItem('ef-demo-visto', '1'); } catch (_) { }
       if (!visto) {
-        efConfirmar('Bienvenido a la demo de Element First', { detalle: 'Es el ERP real con datos de ejemplo: ventas, stock por talla, cajas, compras y reportes. Puedes registrar ventas, abrir y cerrar la caja o crear productos: nada se guarda y todo vuelve a empezar al recargar la página.', aceptar: 'Explorar la demo', cancelar: 'Cerrar' });
+        efConfirmar('Bienvenido a la demo de APB ERP', { detalle: 'Es el ERP real con datos de ejemplo de un minimarket: ventas, inventario por tienda, cajas, compras y reportes. Puedes registrar ventas, abrir y cerrar la caja o crear productos: nada se guarda y todo vuelve a empezar al recargar la página.', aceptar: 'Explorar la demo', cancelar: 'Cerrar' });
       }
     } catch (e) { console.error('No se pudo iniciar la demo', e); document.documentElement.dataset.listo = '1'; }
   });

@@ -1,4 +1,4 @@
-ELEMENT FIRST — V8 APP WEB
+APB ERP — APP WEB
 
 Esta versión está diseñada como una aplicación web responsive (PWA), no como una página informativa.
 

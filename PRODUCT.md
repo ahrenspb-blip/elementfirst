@@ -8,36 +8,36 @@ web
 
 ## Users
 
-Element First es una marca peruana de denim. La app la usan cuatro grupos, cada uno en su contexto:
+APB ERP es un ERP web que APBCode ofrece a negocios de cualquier rubro (tiendas de ropa, bodegas y minimarkets, ferreterías, farmacias, distribuidoras). Cada cliente tiene su propia instalación con su nombre y logo. La app la usan cuatro grupos, cada uno en su contexto:
 
 - **Dueño y gerencia**, sobre todo desde el celular durante el día: revisan ventas, margen, stock y alertas.
-- **Vendedores en tienda**, en celular o tablet con el cliente al frente: registran pedidos rápido y consultan tallas disponibles en su tienda.
+- **Vendedores en tienda**, en celular o tablet con el cliente al frente: registran pedidos rápido y consultan el stock disponible en su tienda.
 - **Almacén y logística**, en computadora: reciben mercadería, cuadran stock y hacen órdenes de compra a proveedores.
-- **Ventas por redes**, a partir de pedidos tomados por Instagram, WhatsApp o la web que se registran después en la app.
+- **Ventas por redes**, a partir de pedidos tomados por WhatsApp, redes, delivery o la web que se registran después en la app.
 
 Cada usuario pertenece a un área: Tienda, Almacén, Logística o Soporte TI. Los administradores no tienen área.
 
 ## Product Purpose
 
-Ser el sistema de gestión comercial de Element First ("Denim Intelligence"): ventas, inventario por talla y ubicación, clientes, canales, proveedores, órdenes de compra, reportes y control del personal en una sola aplicación.
+Ser el sistema de gestión comercial del negocio: ventas, cajas, inventario por ubicación (y por variante si el negocio las usa), clientes, canales, proveedores, órdenes de compra, reportes y control del personal en una sola aplicación.
 
 Las cuatro prioridades, todas confirmadas:
 
 1. **Vender rápido sin errores**: registrar un pedido en segundos, sin que el stock quede mal.
-2. **Stock exacto por tienda**: saber qué talla hay en cada tienda o almacén y cuándo reponer.
+2. **Stock exacto por tienda**: saber cuánto hay de cada producto en cada tienda o almacén y cuándo reponer.
 3. **Ver cómo va el negocio**: ingresos, margen, canales y productos que se venden o se estancan.
 4. **Control del personal**: permisos por área, ubicación asignada y trazabilidad de cada operación.
 
 ## Positioning
 
-Está hecha a la medida de una marca de denim peruana:
+Un ERP genérico pensado para negocios peruanos pequeños y medianos:
 
-- Stock por talla (28–36) y por ubicación.
+- Stock por ubicación y, si el negocio lo necesita, por variante configurable (Talla, Presentación, Color, Medida…). Sin variantes, cada producto tiene un solo stock por ubicación.
 - Tiendas físicas y canales digitales en un mismo lugar.
 - Personal por área con acceso limitado a su tienda o almacén.
 - Precios en soles (S/).
 
-No es un ERP genérico adaptado.
+Cada cliente configura su nombre, logo, datos fiscales, alertas de stock y variantes desde Configuración, sin tocar código.
 
 ## Operating Context
 
@@ -53,7 +53,7 @@ No es un ERP genérico adaptado.
 - **Tienda y Almacén:** su personal solo ve y opera su ubicación. Lo aplica la base de datos, no solo la pantalla.
 - **Soporte TI:** revisa el Registro del sistema (errores, operaciones, trazas) y gestiona usuarios que no son administradores.
 - **Idioma:** la app está en español de Perú.
-- **Opciones de la empresa:** el super admin edita en Configuración la razón social, el nombre comercial, el RUC, la dirección, el teléfono, el correo, el logo, los umbrales de las alertas de stock y la lista de tallas. Se guardan en la tabla `empresa` (una sola fila): todos los usuarios la leen y solo el super admin la cambia. Una talla con stock no se puede quitar.
+- **Opciones de la empresa:** el super admin edita en Configuración la razón social, el nombre comercial, el RUC, la dirección, el teléfono, el correo, el logo, los umbrales de las alertas de stock y las variantes: si se usan, cómo se llaman (Talla, Presentación, Color…) y su lista de valores (columnas `usa_variantes`, `variante_nombre` y `tallas`). Sin variantes, todo el stock va al valor «Única». Se guardan en la tabla `empresa` (una sola fila): todos los usuarios la leen y solo el super admin la cambia. Un valor de variante con stock no se puede quitar.
 
 ## Capabilities and Constraints
 
@@ -70,17 +70,14 @@ No es un ERP genérico adaptado.
 
 ## Brand Commitments
 
-- **Nombre:** "Element First"; subtítulo "Denim Intelligence"; logo de texto "EF".
-- **Dirección visual elegida por el dueño:** Denim índigo, documentada en DESIGN.md.
+- **Nombre del producto:** "APB ERP", de APBCode. Dentro de la app manda la marca del cliente: su nombre comercial y su logo (o sus iniciales) salen de Configuración.
+- **Dirección visual:** índigo sobre papel cálido, documentada en DESIGN.md. Es neutra respecto al rubro del cliente.
 - **Voz:** español claro y directo, sin tecnicismos para el usuario. Los mensajes de error dicen qué pasó y qué hacer.
 
 ## Evidence on Hand
 
-- Datos reales en Supabase:
-  - Catálogo de jeans con tallas 28–36.
-  - Almacenes: Almacén Principal, Tienda 1 y Tienda 2 activas; Tienda 3 desactivada.
-  - Canales y proveedores.
-- Todavía no hay ventas registradas en producción.
+- El primer cliente (una marca de denim) dejó de usar el sistema; sus datos de prueba se van a vaciar para el próximo cliente.
+- La demo pública (`demo.html`) usa un minimarket ficticio sin variantes, con datos simulados en el navegador.
 - No hay testimonios, métricas públicas ni fotos de producto profesionales. No inventarlos.
 
 ## Product Principles

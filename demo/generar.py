@@ -21,8 +21,8 @@ cambiar('<script src="./vendor/supabase-js-2.45.4.js"></script>',
 cambiar('<link rel="manifest" href="./manifest.json">', '')
 cambiar('navigator.serviceWorker.register("./sw.js").catch(()=>{})', 'void 0')
 # 3) Título y descripción de la demo.
-cambiar('<title>Element First — Denim Intelligence</title>',
-        '<title>Element First ERP — Demo</title><meta name="description" content="Demo del ERP de Element First: ventas, stock por talla, cajas, compras y reportes con datos de ejemplo.">')
+cambiar('<title>APB ERP — Gestión comercial</title>',
+        '<title>APB ERP — Demo</title><meta name="description" content="Demo de APB ERP: ventas, inventario, cajas, compras y reportes para cualquier negocio, con datos de ejemplo.">')
 if '</script>' in motor:
     sys.exit('demo.js no puede contener la etiqueta de cierre de script')
 i = html.rfind('</body>')
