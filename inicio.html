@@ -371,7 +371,7 @@ a{color:inherit;text-underline-offset:3px}
 
 <script>
 // Datos de contacto: complétalos para mostrar los botones de WhatsApp y correo.
-const APB_CONTACTO = { whatsapp: "", correo: "" };
+const APB_CONTACTO = { whatsapp: "51993837563", correo: "APBcode.pe@gmail.com" };
 (function () {
   const wa = (APB_CONTACTO.whatsapp || "").replace(/\D/g, ""), correo = (APB_CONTACTO.correo || "").trim();
   const msg = encodeURIComponent("Hola, vi APB ERP y me interesa para mi negocio.");
@@ -380,7 +380,7 @@ const APB_CONTACTO = { whatsapp: "", correo: "" };
     if (t === "whatsapp" && wa) { el.href = "https://wa.me/" + wa + "?text=" + msg; el.target = "_blank"; el.rel = "noopener"; el.hidden = false; }
     if (t === "correo" && correo) { el.href = "mailto:" + correo + "?subject=" + encodeURIComponent("APB ERP para mi negocio"); el.hidden = false; }
     if (t === "correo-texto" && correo) { el.textContent = correo; el.hidden = false; }
-    if (t === "tel-texto" && wa) { el.textContent = "WhatsApp +" + wa; el.hidden = false; }
+    if (t === "tel-texto" && wa) { el.textContent = "WhatsApp +" + wa.replace(/^(51)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4"); el.hidden = false; }
   });
 })();
 </script>
