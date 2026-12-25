@@ -93,7 +93,11 @@ Cada cliente configura su nombre, logo, datos fiscales, alertas de stock y varia
 - **Material de venta:** video vertical y folleto PDF en `landing/` (fuentes en `marketing/`); términos y privacidad en `terminos.html` y `privacidad.html`; planes con precios configurables (`APB_PRECIOS` en `inicio.html`).
 - **Guías:** `docs/lanzamiento.md` (respaldo urgente de la base, dominio, analítica, precios, legales), `docs/sunat.md` y `docs/instalar-cliente.md`.
 - **Pruebas automáticas:** `pruebas/` (Playwright y axe) corre en GitHub Actions en cada PR: demo, roles, funciones nuevas, portada, accesibilidad y desbordes.
-- Migraciones pendientes de aplicar cuando haya base de datos: `20261224120000_empresa_variantes.sql` y `20261225090000_productos_precios_barras.sql`.
+- **Costos confiables:** `productos.unidades_variante` (por ejemplo Caja = 12 unidades) da el costo de cada presentación, y `venta_items.costo_unitario` guarda el costo al momento de la venta (lo llena un trigger), así la utilidad pasada no cambia si sube el costo.
+- **Stock en riesgo por ritmo de venta:** «Riesgo» si el stock dura `riesgo_dias` o menos al ritmo de los últimos 30 días de esa ubicación, o si quedan `riesgo_unidades` o menos de algo que se vende; «Stock bajo» por debajo de `stock_bajo`.
+- **Análisis en Reportes:** reposición sugerida por ubicación (venta × (entrega del proveedor + días a cubrir) − stock − en camino), que primero propone traslados desde el almacén y luego arma la orden de compra; análisis ABC; mapa de días y horas; calidad de datos; descargas CSV.
+- **Controles:** aviso al vender por debajo del costo; al recibir una compra, ofrece el costo promedio ponderado; alertas de caja abierta más de 12 h, pedidos pendientes de más de 3 días, ventas bajo costo y productos sin costo. «Más vendidos» usa lo cobrado de verdad, y los clientes genéricos («Cliente varios») ya no entran en los segmentos.
+- Migraciones pendientes de aplicar cuando haya base de datos: `20261224120000_empresa_variantes.sql`, `20261225090000_productos_precios_barras.sql`, `20261226100000_costos_historicos.sql` y `20261226110000_traslados.sql`. Con la base ya en el repositorio, falta además que `resumen_ventas` y `resumen_productos` usen `venta_items.costo_unitario`.
 
 ## Product Principles
 
