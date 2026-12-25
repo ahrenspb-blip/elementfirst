@@ -129,6 +129,74 @@ let f = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m)
   const cli = await p.evaluate(() => ({ gen: (CLI_DATOS || []).some(c => /cliente varios/i.test(c.nombre)), nota: document.getElementById('efa-mostrador')?.textContent || '' }));
   ok(!cli.gen, 'clientes sin «Cliente varios» en los segmentos' + (cli.nota ? ' · ' + cli.nota.slice(0, 60) : ''));
 
+  // Modo oscuro: se elige, se guarda, se recuerda al volver y no rompe el contraste
+  {
+    const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } }); const pt = await ctx.newPage(); const e2 = [];
+    pt.on('pageerror', e => e2.push(e.message));
+    await pt.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await pt.goto('http://localhost:8960/demo.html'); await pt.waitForFunction(() => document.documentElement.dataset.listo === '1');
+    await pt.click('.ef-dialogo [data-r="1"]'); await pt.waitForTimeout(200);
+    ok(await pt.evaluate(() => document.documentElement.dataset.tema === 'claro'), 'tema: claro por defecto (el navegador de prueba no pide oscuro)');
+    await pt.evaluate(() => efTemaElegir('oscuro'));
+    const t1 = await pt.evaluate(() => ({ tema: document.documentElement.dataset.tema, guardado: localStorage.getItem('apb-tema'), fondo: getComputedStyle(document.body).backgroundColor, meta: document.querySelector('meta[name="theme-color"]').content, marcado: document.querySelector('[data-tema-opcion="oscuro"]').getAttribute('aria-checked') }));
+    ok(t1.tema === 'oscuro' && t1.guardado === 'oscuro' && t1.meta === '#111318' && t1.marcado === 'true', 'tema oscuro: se aplica, se guarda y marca la opción elegida');
+    ok((t1.fondo.match(/\d+/g) || [255]).slice(0, 3).every(n => +n < 60), 'tema oscuro: el fondo es carbón (' + t1.fondo + ')');
+    await pt.reload(); await pt.waitForFunction(() => document.documentElement.dataset.listo === '1');
+    ok(await pt.evaluate(() => document.documentElement.dataset.tema === 'oscuro'), 'tema oscuro: se recuerda al volver a abrir');
+    await pt.click('.ef-dialogo [data-r="1"]', { timeout: 2500 }).catch(() => { }); await pt.waitForTimeout(200);
+    await pt.addScriptTag({ content: AXE });
+    const malos = [];
+    for (const pg of ['dashboard', 'sales', 'products', 'clients', 'reposicion', 'ordenes-compra', 'reports', 'registro', 'settings']) {
+      await pt.evaluate(x => navTo(x), pg); await pt.waitForTimeout(700);
+      const v = await pt.evaluate(async () => (await axe.run(document, { runOnly: ['color-contrast'] })).violations.flatMap(v => v.nodes.map(n => n.target.join(' '))));
+      v.forEach(x => malos.push(pg + ': ' + x));
+    }
+    ok(!malos.length, 'tema oscuro: sin problemas de contraste en 9 pantallas ' + JSON.stringify(malos.slice(0, 4)));
+    const hero = await pt.evaluate(() => { navTo('dashboard'); const h = document.querySelector('.dsh-hoy'); return h ? getComputedStyle(h).color : '' });
+    ok(hero === 'rgb(255, 255, 255)', 'tema oscuro: la tarjeta de ventas de hoy conserva su texto blanco');
+    await pt.evaluate(() => efTemaElegir('claro'));
+    ok(await pt.evaluate(() => document.documentElement.dataset.tema === 'claro' && document.querySelector('[data-tema-alternar]').getAttribute('aria-label') === 'Usar tema oscuro'), 'tema: se vuelve a claro y el botón del menú lo indica');
+    ok(!e2.length, 'tema: sin errores JS ' + JSON.stringify(e2.slice(0, 2)));
+    await ctx.close();
+  }
+  // Pantallas vacías: un cliente nuevo ve qué hacer primero y el botón para hacerlo
+  {
+    const pv = await b.newPage({ viewport: { width: 1280, height: 900 } });
+    await pv.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await pv.goto('http://localhost:8960/demo.html'); await pv.waitForFunction(() => document.documentElement.dataset.listo === '1');
+    await pv.click('.ef-dialogo [data-r="1"]'); await pv.waitForTimeout(200);
+    await pv.evaluate(async () => { navTo('clients'); await new Promise(r => setTimeout(r, 700)); });
+    const v = await pv.evaluate(async () => {
+      PRODUCTS.length = 0; SALES.length = 0; CLI_DATOS = [];
+      const txt = id => (document.getElementById(id)?.textContent || '');
+      const btn = id => !!document.querySelector('#' + id + ' .ef-vacio-cta .pv-btn-pri');
+      renderProducts(); renderInventory(); renderSales(); pintarClientes(); await renderDashboardKpis(); await new Promise(r => setTimeout(r, 300));
+      const f = db.from; db.from = () => ({ select: () => ({ order: () => Promise.resolve({ data: [], error: null }) }) });
+      await renderOrdenesCompra(); db.from = f;
+      const pasos = document.getElementById('ef-pasos');
+      return {
+        productos: /Crea tu primer producto/.test(txt('products-grid')) && btn('products-grid') && /Importar de Excel/.test(txt('products-grid')),
+        inventario: /Tu inventario aparecerá aquí/.test(txt('inventory-table-body')),
+        ventas: /Registra tu primera venta/.test(txt('sales-table-body')) && btn('sales-table-body'),
+        clientes: /Tus clientes se guardan solos/.test(txt('clients-table-body')),
+        ordenes: /Aún no hay órdenes de compra/.test(txt('oc-table-body')) && /Ver Reposición/.test(txt('oc-table-body')),
+        pasos: pasos ? [pasos.querySelectorAll('.ef-paso').length, /0 de 3/.test(pasos.textContent)] : null
+      };
+    });
+    ok(v.productos, 'vacío: Productos invita a crear el primero o importar de Excel');
+    ok(v.inventario, 'vacío: Inventario explica que primero van los productos');
+    ok(v.ventas, 'vacío: Ventas ofrece registrar la primera venta');
+    ok(v.clientes, 'vacío: Clientes explica que se guardan solos al vender');
+    ok(v.ordenes, 'vacío: Órdenes de compra ofrece crear una o ir a Reposición');
+    ok(v.pasos && v.pasos[0] === 3 && v.pasos[1], 'Inicio: «Primeros pasos» con 3 pasos y el avance ' + JSON.stringify(v.pasos));
+    await pv.evaluate(() => efOcultarPasos());
+    ok(await pv.evaluate(() => !document.getElementById('ef-pasos') && (renderDashboardKpis(), !document.getElementById('ef-pasos'))), 'Inicio: «Primeros pasos» se puede ocultar y no vuelve');
+    await pv.close();
+  }
+  // En la demo con datos no aparecen las pantallas vacías ni los primeros pasos
+  ok(await p.evaluate(() => { navTo('dashboard'); return !document.getElementById('ef-pasos') && !document.querySelector('.ef-vacio-cta') }), 'con datos: sin «Primeros pasos» ni pantallas vacías');
+
   // Auditoría visual: móvil sin tablas cortadas, barra de demo compacta, sin textos del cliente anterior
   const pm = await b.newPage({ viewport: { width: 390, height: 844 } });
   await pm.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
@@ -136,6 +204,8 @@ let f = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m)
   await pm.click('.ef-dialogo [data-r="1"]'); await pm.waitForTimeout(300);
   const vis = await pm.evaluate(async () => { const r = {}; for (const pg of ['ordenes-compra', 'almacenes']) { navTo(pg); let t; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 150)); t = document.querySelector('#page-' + pg + ' table'); if (t && t.querySelectorAll('tbody tr').length >= 3) break; } r[pg] = t.scrollWidth <= t.parentElement.clientWidth + 1; r[pg + '_m'] = t.scrollWidth + '/' + t.parentElement.clientWidth; } r.barra = document.querySelector('.ef-demo-barra').offsetHeight; r.tela = /lavander|proveedores de tela|modelo, color/i.test(document.body.innerHTML); return r; });
   ok(vis['ordenes-compra'] && vis.almacenes, `móvil: órdenes de compra (${vis['ordenes-compra_m']}) y almacenes (${vis.almacenes_m}) caben sin desplazarse de lado`);
+  const tj = await pm.evaluate(async () => { const r = {}; for (const pg of ['channels', 'usuarios']) { navTo(pg); await new Promise(x => setTimeout(x, 900)); const ts = [...document.querySelectorAll('#page-' + pg + ' table')].filter(t => t.offsetWidth); r[pg] = ts.length > 0 && ts.every(t => t.classList.contains('ef-tabla-tarjetas') && t.scrollWidth <= t.parentElement.clientWidth + 1 && !!t.querySelector('td[data-label]')); } return r; });
+  ok(tj.channels && tj.usuarios, 'móvil: Canales y Usuarios se ven como tarjetas, sin desplazarse de lado ' + JSON.stringify(tj));
   ok(vis.barra <= 64, 'móvil: barra de la demo en una sola línea (' + vis.barra + ' px)');
   ok(!vis.tela, 'sin textos del cliente anterior (talleres, tela)');
   await pm.close();
