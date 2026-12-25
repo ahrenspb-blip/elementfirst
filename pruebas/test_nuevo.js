@@ -55,6 +55,14 @@ const out = process.argv[2]; let f = 0; const ok = (c, m) => { console.log((c ? 
   const n0 = await p.evaluate(() => PRODUCTS.length);
   await p.click('#ef-imp-ok'); await p.waitForTimeout(900);
   ok(await p.evaluate(n => PRODUCTS.length === n + 1 && PRODUCTS.find(x => x.sku === 'NV-100').price === 7.9 && PRODUCTS.find(x => x.sku === 'AR-001').price === 25.5, n0), 'importa 1 nuevo y actualiza 1');
+  // Importar Excel .xlsx (generado con openpyxl: encabezados con mayúsculas y tildes, número de código largo)
+  await p.evaluate(() => { closeSheets(); efImportarAbrir(); }); await p.waitForTimeout(200);
+  await p.setInputFiles('.ef-imp-subir input', require('path').join(__dirname, 'ejemplo.xlsx')); await p.waitForTimeout(600);
+  const rx = (await p.textContent('.ef-imp-resumen')).replace(/\s+/g, ' ');
+  ok(/1 nuevos/.test(rx) && /1 se actualizan/.test(rx) && /1 con errores/.test(rx), 'xlsx vista previa: ' + rx);
+  const n1 = await p.evaluate(() => PRODUCTS.length);
+  await p.click('#ef-imp-ok'); await p.waitForTimeout(900);
+  ok(await p.evaluate(n => { const x = PRODUCTS.find(q => q.sku === 'NX-200'); return PRODUCTS.length === n + 1 && x && x.price === 4.2 && x.barcode === '7750000088888' && PRODUCTS.find(q => q.sku === 'AR-001').price === 26; }, n1), 'xlsx importa 1 nuevo (con código de barras) y actualiza 1');
   ok(!errs.length, 'sin errores JS ' + JSON.stringify(errs.slice(0, 3)));
   await b.close(); console.log(f ? 'HAY FALLOS ' + f : 'TODO OK');
 })();

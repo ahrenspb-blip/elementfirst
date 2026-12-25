@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}html,body{margin:0}
+body{width:210mm;height:297mm;font:400 10.5pt/1.45 Archivo,sans-serif;color:#1F2430;background:#F4F2EC;-webkit-print-color-adjust:exact;print-color-adjust:exact;display:flex;flex-direction:column;overflow:hidden}
+.cab{flex:none;background:#1F3260;color:#fff;padding:14mm 14mm 0;position:relative;overflow:hidden}
+.cab:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 12px)}
+.marca{position:relative;display:flex;align-items:center;gap:3mm;font:800 14pt Archivo}
+.marca i{display:grid;place-items:center;width:10mm;height:10mm;border-radius:2.6mm;background:#A0562A;font:800 9pt Archivo;font-style:normal}
+.cab .fila{position:relative;display:grid;grid-template-columns:1fr 78mm;gap:6mm;align-items:end}
+h1{margin:9mm 0 0;font:800 32pt/1.02 Archivo;letter-spacing:-.03em}
+h1 em{font-style:normal;color:#E2A577}
+.sub{margin:5mm 0 10mm;color:#DCE3F3;font-size:12pt;max-width:95mm}
+.tels{display:flex;gap:3mm;align-items:flex-end;justify-content:flex-end;margin-bottom:-14mm}
+.tel{width:40mm;border-radius:6mm;padding:1.4mm;background:#0E1830;box-shadow:0 6mm 12mm -6mm rgba(0,0,0,.5)}
+.tel img{display:block;width:100%;border-radius:4.8mm}
+.tel.alto{margin-bottom:6mm}
+main{flex:none;padding:19mm 14mm 6mm}
+h2{margin:0 0 4mm;font:800 15pt/1.1 Archivo;letter-spacing:-.02em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm 9mm}
+.f b{display:block;font-size:11pt;margin-bottom:.6mm}
+.f span{color:#3A3F4B}
+.f{padding-left:6mm;position:relative}
+.f:before{content:"";position:absolute;left:0;top:1.6mm;width:3mm;height:3mm;border-radius:50%;background:#2B4680}
+.rubros{margin-top:6mm;display:flex;flex-wrap:wrap;gap:2.4mm}
+.rubros span{background:#fff;border:1px solid #E2DED4;border-radius:99px;padding:1.6mm 3.6mm;font-weight:600;font-size:9.5pt}
+.pc{margin-top:7mm;height:66mm;border-radius:3mm;overflow:hidden;box-shadow:0 4mm 10mm -5mm rgba(18,28,56,.45);border:1px solid #E2DED4}
+.pc img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.pie{flex:none;margin-top:auto;background:#fff;border-top:1px solid #E2DED4;padding:8mm 14mm;display:grid;grid-template-columns:1fr auto auto;gap:8mm;align-items:center}
+.pie h3{margin:0 0 2mm;font:800 14pt Archivo}
+.pie p{margin:0;color:#3A3F4B}
+.pie .dato{font-weight:700;color:#1F2430;font-size:11pt}
+.qr{text-align:center;font-size:8.5pt;font-weight:600;color:#3A3F4B}
+.qr img{display:block;width:24mm;height:24mm;margin:0 auto 1.5mm}
+</style></head><body>
+<header class="cab"><div class="marca"><i>AP</i>APB ERP</div>
+<div class="fila"><div><h1>Vende, cobra y controla tu stock <em>en un solo lugar.</em></h1>
+<p class="sub">El sistema para bodegas, tiendas, ferreterías y distribuidoras del Perú. En el celular, la tablet y la computadora.</p></div>
+<div class="tels"><div class="tel alto"><img src="../landing/movil-pedido.webp"></div><div class="tel"><img src="../landing/movil-caja.webp"></div></div></div></header>
+<main>
+<h2>Lo que hace por tu negocio</h2>
+<div class="cols">
+<div class="f"><b>Caja y cobros</b><span>Efectivo, Yape o Plin, tarjeta y transferencia. Cierre con conteo y diferencias anotadas.</span></div>
+<div class="f"><b>Código de barras</b><span>Lector USB o la cámara del celular. Unidad y caja con precios distintos.</span></div>
+<div class="f"><b>Inventario por tienda</b><span>Se mueve con cada venta, devolución y compra. Alertas de stock bajo.</span></div>
+<div class="f"><b>Ticket de 80 mm</b><span>Nota de venta al instante en impresora térmica.</span></div>
+<div class="f"><b>Compras a proveedores</b><span>Órdenes de compra que suman stock al recibir.</span></div>
+<div class="f"><b>Reportes</b><span>Margen, ticket promedio y productos que más dejan. Resumen en PDF.</span></div>
+<div class="f"><b>Permisos por persona</b><span>Tus vendedores no ven costos ni otras tiendas.</span></div>
+<div class="f"><b>Carga desde Excel</b><span>Sube tu lista de productos en minutos.</span></div>
+</div>
+<div class="rubros"><span>Bodegas y minimarkets</span><span>Ropa y calzado</span><span>Ferreterías</span><span>Farmacias y boticas</span><span>Distribuidoras</span><span>Librerías y bazares</span></div>
+
+</main>
+<footer class="pie"><div><h3>Pruébalo gratis, sin registrarte</h3><p class="dato">element-first-app.vercel.app</p><p class="dato">WhatsApp +51 993 837 563 · APBcode.pe@gmail.com</p><p>Precio según el tamaño de tu negocio. Escríbenos y te cotizamos.</p></div>
+<div class="qr"><img src="qr-demo.svg">Abrir la demo</div><div class="qr"><img src="qr-wa.svg">Escribir por WhatsApp</div></footer>
+</body></html>
