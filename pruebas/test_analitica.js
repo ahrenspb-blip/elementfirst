@@ -134,8 +134,8 @@ let f = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m)
   await pm.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await pm.goto('http://localhost:8960/demo.html'); await pm.waitForFunction(() => document.documentElement.dataset.listo === '1');
   await pm.click('.ef-dialogo [data-r="1"]'); await pm.waitForTimeout(300);
-  const vis = await pm.evaluate(async () => { const r = {}; for (const pg of ['ordenes-compra', 'almacenes']) { navTo(pg); await new Promise(x => setTimeout(x, 500)); const t = document.querySelector('#page-' + pg + ' table'); r[pg] = t.scrollWidth <= t.parentElement.clientWidth + 1; } r.barra = document.querySelector('.ef-demo-barra').offsetHeight; r.tela = /lavander|proveedores de tela|modelo, color/i.test(document.body.innerHTML); return r; });
-  ok(vis['ordenes-compra'] && vis.almacenes, 'móvil: órdenes de compra y almacenes caben sin desplazarse de lado');
+  const vis = await pm.evaluate(async () => { const r = {}; for (const pg of ['ordenes-compra', 'almacenes']) { navTo(pg); let t; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 150)); t = document.querySelector('#page-' + pg + ' table'); if (t && t.querySelectorAll('tbody tr').length >= 3) break; } r[pg] = t.scrollWidth <= t.parentElement.clientWidth + 1; r[pg + '_m'] = t.scrollWidth + '/' + t.parentElement.clientWidth; } r.barra = document.querySelector('.ef-demo-barra').offsetHeight; r.tela = /lavander|proveedores de tela|modelo, color/i.test(document.body.innerHTML); return r; });
+  ok(vis['ordenes-compra'] && vis.almacenes, `móvil: órdenes de compra (${vis['ordenes-compra_m']}) y almacenes (${vis.almacenes_m}) caben sin desplazarse de lado`);
   ok(vis.barra <= 64, 'móvil: barra de la demo en una sola línea (' + vis.barra + ' px)');
   ok(!vis.tela, 'sin textos del cliente anterior (talleres, tela)');
   await pm.close();
