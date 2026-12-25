@@ -61,7 +61,7 @@
     let img = 1, inv = 1;
     catalogo.forEach(([sku, nombre, modelo, cat, color, precio, tipo, tono], i) => {
       const id = i + 1;
-      S.productos.push({ id, sku, nombre, modelo, categoria: cat, color, precio, costo: r2(precio * 0.72), imagen_url: '', activo: true, actualizado_en: hace(entre(1, 30)), precios_variante: { Caja: r2(precio * 11) }, codigo_barras: '77500000' + String(10000 + id * 7).slice(-5) });
+      S.productos.push({ id, sku, nombre, modelo, categoria: cat, color, precio, costo: r2(precio * 0.72), imagen_url: '', activo: true, actualizado_en: hace(entre(1, 30)), precios_variante: { Caja: r2(precio * 11) }, unidades_variante: { Caja: 12 }, codigo_barras: '77500000' + String(10000 + id * 7).slice(-5) });
       const f = fondos[i % fondos.length];
       S.producto_imagenes.push({ id: img++, producto_id: id, url: foto(tono, f, tipo, false), orden: 0, creado_en: hace(40) });
       S.producto_imagenes.push({ id: img++, producto_id: id, url: foto(tono, '#DEE3EE', tipo, true), orden: 1, creado_en: hace(40) });
@@ -109,7 +109,7 @@
         const id = vid++, fecha = hace(d, entre(10, 20), entre(0, 59));
         if (d === 0 && new Date(fecha) > new Date()) continue;
         S.ventas.push({ id, codigo: 'V-' + String(id).padStart(4, '0'), cliente_id: entre(1, S.clientes.length), canal_id: canal, almacen_id: alm, estado: est, total, fecha, registrado_por: null, turno_id: turno ? turno.id : null });
-        items.forEach(x => S.venta_items.push({ id: iid++, venta_id: id, producto_id: x.p.id, talla: x.talla, cantidad: x.cantidad, precio_unitario: pu(x) }));
+        items.forEach(x => S.venta_items.push({ id: iid++, venta_id: id, producto_id: x.p.id, talla: x.talla, cantidad: x.cantidad, precio_unitario: pu(x), costo_unitario: r2(x.p.costo * (x.talla === 'Caja' ? 12 : 1)) }));
         if (turno || azar() < 0.7) {
           const m = turno ? uno(metodos) : uno(['yape_plin', 'transferencia', 'tarjeta']);
           if (turno && m === 'efectivo' && azar() < 0.2) {
@@ -258,7 +258,7 @@
     const now = new Date().toISOString(), yo = 'demo-usuario', valida = v => v.estado === 'Completada' || v.estado === 'Pendiente';
     const enRango = v => (!a.p_desde || v.fecha >= a.p_desde) && (!a.p_hasta || v.fecha < a.p_hasta);
     const itemsDe = v => S.venta_items.filter(i => i.venta_id === v.id);
-    const costoDe = i => { const p = S.productos.find(x => x.id === i.producto_id); return (p ? p.costo : 0) * i.cantidad; };
+    const costoDe = i => { if (i.costo_unitario != null) return i.costo_unitario * i.cantidad; const p = S.productos.find(x => x.id === i.producto_id); return (p ? p.costo * (Number((p.unidades_variante || {})[i.talla]) || 1) : 0) * i.cantidad; };
     const nid = t => S[t].reduce((m, r) => Math.max(m, typeof r.id === 'number' ? r.id : 0), 0) + 1;
     if (f === 'resumen_ventas') {
       const V = alcance('ventas', S.ventas).filter(enRango), val = V.filter(valida), can = {};
@@ -292,7 +292,7 @@
       const id = nid('ventas'), cod = 'V-' + String(id).padStart(4, '0'); let cli = S.clientes.find(c => (p.cliente_telefono && c.telefono === p.cliente_telefono) || c.nombre === p.cliente_nombre); if (!cli) { cli = { id: nid('clientes'), nombre: p.cliente_nombre, telefono: p.cliente_telefono || null, email: null, creado_en: now }; S.clientes.push(cli); }
       const turno = alm.tipo === 'tienda' ? p.turno_id : null;
       S.ventas.push({ id, codigo: cod, cliente_id: cli.id, canal_id: p.canal_id, almacen_id: p.almacen_id, estado: p.estado || 'Pendiente', total: tot, fecha: now, registrado_por: yo, turno_id: turno });
-      p.items.forEach(i => { S.venta_items.push({ id: nid('venta_items'), venta_id: id, producto_id: i.producto_id, talla: i.talla, cantidad: i.cantidad, precio_unitario: i.precio_unitario }); S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === p.almacen_id).cantidad -= i.cantidad; });
+      p.items.forEach(i => { const pr = S.productos.find(x => x.id === i.producto_id); S.venta_items.push({ id: nid('venta_items'), venta_id: id, producto_id: i.producto_id, talla: i.talla, cantidad: i.cantidad, precio_unitario: i.precio_unitario, costo_unitario: pr ? r2(pr.costo * (Number((pr.unidades_variante || {})[i.talla]) || 1)) : null }); S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === p.almacen_id).cantidad -= i.cantidad; });
       (p.pagos || []).forEach(x => S.venta_pagos.push({ id: nid('venta_pagos'), venta_id: id, turno_id: turno, metodo: x.metodo, monto: r2(x.monto), operacion: x.operacion || null }));
       return ok({ id, codigo: cod, total: tot, pagado: pag, ya_procesada: false });
     }
@@ -302,6 +302,14 @@
       itemsDe(v).forEach(i => { const inv = S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === v.almacen_id); if (inv) inv.cantidad += i.cantidad; else S.inventario.push({ id: nid('inventario'), producto_id: i.producto_id, talla: i.talla, almacen_id: v.almacen_id, cantidad: i.cantidad }); });
       v.estado = a.p_estado; return ok({ codigo: v.codigo, estado: a.p_estado, efectivo_devuelto: alm.tipo === 'tienda' ? ef : 0, otros_medios: 0 }); }
     // Órdenes de compra
+    if (f === 'trasladar_stock') {
+      const p = a.p, items = p.items || []; if (!p.origen_id || !p.destino_id || p.origen_id === p.destino_id) return err('Elige un origen y un destino distintos');
+      for (const i of items) { const inv = S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === p.origen_id); if (!inv || inv.cantidad < i.cantidad) { const pr = S.productos.find(x => x.id === i.producto_id); return err(`Stock insuficiente de ${pr ? pr.nombre : 'producto'} (${i.talla}) en el origen (disponible: ${inv ? inv.cantidad : 0})`); } }
+      S.traslados = S.traslados || []; S.traslado_items = S.traslado_items || [];
+      const id = S.traslados.length + 1, cod = 'T-' + String(id).padStart(4, '0'); S.traslados.push({ id, codigo: cod, origen_id: p.origen_id, destino_id: p.destino_id, notas: p.notas || null, creado_en: now });
+      items.forEach(i => { S.traslado_items.push({ id: S.traslado_items.length + 1, traslado_id: id, producto_id: i.producto_id, talla: i.talla, cantidad: i.cantidad }); S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === p.origen_id).cantidad -= i.cantidad; let d = S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === p.destino_id); if (!d) { d = { id: nid('inventario'), producto_id: i.producto_id, talla: i.talla, almacen_id: p.destino_id, cantidad: 0 }; S.inventario.push(d); } d.cantidad += i.cantidad; });
+      return ok({ id, codigo: cod, unidades: items.reduce((x, i) => x + i.cantidad, 0), ya_procesada: false });
+    }
     if (f === 'crear_orden_compra') { const p = a.p, id = nid('ordenes_compra'), cod = 'OC-' + String(id).padStart(4, '0'), tot = r2((p.items || []).reduce((s, i) => s + i.cantidad * i.costo_unitario, 0)); S.ordenes_compra.push({ id, codigo: cod, proveedor_id: Number(p.proveedor_id), almacen_id: Number(p.almacen_id), estado: 'Borrador', total: tot, fecha: now, fecha_recepcion: null, notas: p.notas || null, registrado_por: yo }); (p.items || []).forEach(i => S.orden_compra_items.push({ id: nid('orden_compra_items'), orden_compra_id: id, producto_id: Number(i.producto_id), talla: i.talla, cantidad: i.cantidad, costo_unitario: i.costo_unitario, cantidad_recibida: 0 })); return ok({ id, codigo: cod, total: tot, ya_procesada: false }); }
     if (f === 'recibir_orden_compra') { const o = S.ordenes_compra.find(x => x.id === a.p_id); let u = 0; S.orden_compra_items.filter(i => i.orden_compra_id === o.id).forEach(i => { const pend = i.cantidad - i.cantidad_recibida; if (pend > 0) { const inv = S.inventario.find(x => x.producto_id === i.producto_id && x.talla === i.talla && x.almacen_id === o.almacen_id); if (inv) inv.cantidad += pend; else S.inventario.push({ id: nid('inventario'), producto_id: i.producto_id, talla: i.talla, almacen_id: o.almacen_id, cantidad: pend }); i.cantidad_recibida = i.cantidad; u += pend; } }); o.estado = 'Recibida'; o.fecha_recepcion = now; return ok({ id: o.id, codigo: o.codigo, unidades: u, ya_procesada: false }); }
     return ok([]);

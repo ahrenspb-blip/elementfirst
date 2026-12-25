@@ -25,6 +25,14 @@ Qué hacer (elige una):
 Con la estructura en el repositorio, instalar a cada cliente nuevo queda en minutos
 (ver `instalar-cliente.md`).
 
+Después de guardar la estructura, aplica en orden las migraciones pendientes:
+`20261224120000_empresa_variantes.sql`, `20261225090000_productos_precios_barras.sql`,
+`20261226100000_costos_historicos.sql` (costo histórico por venta y unidades por presentación) y
+`20261226110000_traslados.sql` (traslados entre almacén y tiendas). Luego actualiza
+`resumen_ventas` y `resumen_productos` para que calculen el costo con
+`coalesce(vi.costo_unitario, p.costo * unidades)`. Hasta entonces, la app funciona con el costo
+actual del producto y el botón «Trasladar» avisa que falta la migración.
+
 ## 2. Activar la analítica de visitas
 
 Vercel › proyecto `element-first-app` › Analytics › Enable. La portada ya trae el script; hasta
