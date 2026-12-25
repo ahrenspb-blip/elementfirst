@@ -101,8 +101,12 @@ html body{letter-spacing:0}
   #page-channels>div:first-child>div:last-child>button{min-height:40px}
   #page-ordenes-compra table th:nth-child(3),#page-ordenes-compra table td:nth-child(3),#page-ordenes-compra table th:nth-child(6),#page-ordenes-compra table td:nth-child(6),
   #page-almacenes table th:nth-child(3),#page-almacenes table td:nth-child(3){display:none}
-  #page-ordenes-compra table,#page-almacenes table{min-width:0!important;width:100%}
-  #page-ordenes-compra table td{white-space:nowrap}#page-ordenes-compra table td:nth-child(2),#page-almacenes table td:nth-child(1){white-space:normal;overflow-wrap:anywhere}#page-ordenes-compra table td:nth-child(4) span{letter-spacing:0;padding-left:8px;padding-right:8px}
+  #page-ordenes-compra table,#page-almacenes table{min-width:0!important;width:100%;table-layout:fixed}
+  #page-ordenes-compra table td,#page-almacenes table td{overflow-wrap:break-word;hyphens:auto}
+  #page-ordenes-compra table th:nth-child(1){width:21%}#page-ordenes-compra table th:nth-child(4){width:27%}#page-ordenes-compra table th:nth-child(5){width:22%}#page-ordenes-compra table td:nth-child(1),#page-ordenes-compra table td:nth-child(5){font-size:var(--fs-12);font-variant-numeric:tabular-nums}#page-ordenes-compra table td:nth-child(5){padding-left:4px}
+  #page-ordenes-compra table td:nth-child(4) span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #page-almacenes table th:nth-child(2){width:22%}#page-almacenes table th:nth-child(4){width:20%}#page-almacenes table th:nth-child(5){width:20%}
+  #page-ordenes-compra table td:nth-child(2),#page-almacenes table td:nth-child(1){white-space:normal}#page-ordenes-compra table td:nth-child(4) span{letter-spacing:0;padding-left:8px;padding-right:8px}
   #page-ordenes-compra table th,#page-ordenes-compra table td,#page-almacenes table th,#page-almacenes table td{padding-left:8px;padding-right:8px}#page-ordenes-compra table td,#page-almacenes table td{font-size:var(--fs-13)}
   .efa-pag-cab .efa-ctrl{width:100%}.efa-pag-cab .efa-sel{flex:1}.efa-pag-cab .efa-sel select{flex:1}
   .efa-repo-acciones .efa-ctrl{width:100%;display:grid;grid-template-columns:1fr}
