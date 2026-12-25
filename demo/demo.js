@@ -348,9 +348,9 @@
     const main = document.querySelector('#app-shell main'); if (!main || main.querySelector('.ef-demo-barra')) return;
     const b = document.createElement('div'); b.className = 'ef-demo-barra'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Controles de la demo');
     b.innerHTML = `<span class="ef-demo-chip">Demo</span><p class="ef-demo-txt">Minimarket de ejemplo. Prueba todo: nada se guarda.</p>
-      <label class="ef-demo-ver"><span>Ver como</span><select class="ef-demo-rol" onchange="efDemoVerComo(this.value)">${ROLES_DEMO.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-      <button type="button" class="ef-demo-btn" onclick="efDemoBienvenida()"><span class="material-symbols-outlined" aria-hidden="true">explore</span>Recorrido</button>
-      <button type="button" class="ef-demo-btn" onclick="location.reload()"><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>Reiniciar</button>`;
+      <label class="ef-demo-ver"><span>Ver como</span><select class="ef-demo-rol" aria-label="Ver como" onchange="efDemoVerComo(this.value)">${ROLES_DEMO.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+      <button type="button" class="ef-demo-btn" onclick="efDemoBienvenida()" aria-label="Recorrido" title="Recorrido guiado"><span class="material-symbols-outlined" aria-hidden="true">explore</span><span class="ef-demo-btn-t">Recorrido</span></button>
+      <button type="button" class="ef-demo-btn" onclick="location.reload()" aria-label="Reiniciar" title="Reiniciar la demo"><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span><span class="ef-demo-btn-t">Reiniciar</span></button>`;
     main.prepend(b);
   }
   function bienvenida() {
@@ -383,7 +383,7 @@
 .ef-demo-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--c-line,#E2DED4);border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:var(--c-indigo,#2B4680)}
 .ef-demo-btn .material-symbols-outlined{font-size:18px}
 @media(hover:hover) and (pointer:fine){.ef-demo-btn:hover,.ef-demo-paso:hover{border-color:var(--c-indigo,#2B4680)}}
-@media(max-width:640px){.ef-demo-txt{flex-basis:100%;order:3}.ef-demo-ver{flex:1}.ef-demo-ver select{flex:1;min-width:0}.ef-demo-btn{padding:0 10px}}
+@media(max-width:640px){.ef-demo-barra{flex-wrap:nowrap;gap:8px;padding:8px;margin-bottom:12px}.ef-demo-txt,.ef-demo-ver>span,.ef-demo-btn-t{display:none}.ef-demo-ver{flex:1;min-width:0}.ef-demo-ver select{flex:1;min-width:0;width:100%}.ef-demo-btn{flex:none;justify-content:center;width:40px;padding:0}}
 .ef-demo-dlg{max-width:520px!important}.ef-demo-dlg h3{margin-top:8px}
 .ef-demo-intro{margin:6px 0 14px;color:var(--c-ink-2,#3A3F4B);font-size:14px}
 .ef-demo-pasos{display:grid;gap:8px;margin-bottom:6px}
