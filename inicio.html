@@ -178,6 +178,41 @@ a{color:inherit;text-underline-offset:3px}
 .pie .envoltura{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between}
 .pie a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
 [data-contacto][hidden]{display:none!important}
+
+/* Video */
+.video{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;align-items:center;padding:72px 0 8px}
+@media (min-width:900px){.video{grid-template-columns:minmax(0,6fr) minmax(0,4fr);gap:72px}}
+.video h2{margin:0;font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.video .intro{margin:16px 0 0;max-width:46ch;color:var(--ink-2);font-size:18px}
+.video .acciones{margin-top:24px}
+.video-tel{justify-self:center;width:min(100%,300px);border-radius:34px;padding:7px;background:#0E1830;box-shadow:var(--sombra)}
+.video-tel video{display:block;width:100%;height:auto;border-radius:28px;background:#0E1830}
+
+/* Planes */
+.planes{margin:40px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:stretch}
+@media (min-width:900px){.planes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plan{position:relative;display:flex;flex-direction:column;padding:30px 28px;border-radius:var(--r-l);background:var(--surface);border:1px solid var(--line)}
+.plan.destacado{border:2px solid var(--indigo);box-shadow:0 24px 48px -28px rgba(31,50,96,.55)}
+.plan-marca{position:absolute;top:-13px;left:26px;padding:5px 12px;border-radius:999px;background:var(--indigo);color:#fff;font-size:13px;font-weight:700}
+.plan h3{margin:0;font-weight:800;font-size:24px;letter-spacing:-.02em}
+.plan-para{margin:6px 0 0;color:var(--ink-3)}
+.plan-precio{margin:18px 0 0;font-weight:800;font-size:30px;letter-spacing:-.02em;color:var(--indigo)}
+.plan-precio small{font-size:15px;font-weight:600;color:var(--ink-3)}
+.plan ul{margin:18px 0 24px;padding:0;list-style:none;display:grid;gap:10px;color:var(--ink-2)}
+.plan li{display:flex;gap:10px}.plan li svg{width:20px;height:20px;color:var(--indigo);flex:none;margin-top:3px}
+.plan .btn{margin-top:auto}
+.planes-nota{margin:24px 0 0;color:var(--ink-2)}
+.planes-nota a{color:var(--indigo);font-weight:700;display:inline-flex;min-height:44px;align-items:center}
+
+/* Pie */
+.pie-enlaces{display:flex;flex-wrap:wrap;gap:0 20px}
+
+/* WhatsApp flotante */
+.wa-flotante{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px 0 16px;border-radius:999px;background:#1B7A43;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
+.wa-flotante.visible{opacity:1;transform:none;pointer-events:auto}
+.wa-flotante svg{width:24px;height:24px}
+.wa-flotante:hover{background:#156536}
+@media (prefers-reduced-motion:reduce){.wa-flotante{transition:none}}
 </style>
 </head>
 <body>
@@ -229,6 +264,18 @@ a{color:inherit;text-underline-offset:3px}
     <div><dt>Distribuidoras</dt><dd>Varios <b>almacenes</b> y pedidos por WhatsApp</dd></div>
     <div><dt>Librerías y bazares</dt><dd>Catálogo grande con <b>código de barras</b></dd></div>
   </dl>
+</section>
+
+<section class="video envoltura" aria-labelledby="t-video">
+  <div class="video-texto">
+    <h2 id="t-video">Míralo funcionar en 40 segundos</h2>
+    <p class="intro">Una venta con escáner, el cobro, el ticket, la caja, el inventario y los reportes, en un celular.</p>
+    <div class="acciones">
+      <a class="btn btn-borde" href="./landing/apb-erp-folleto.pdf" download>Descargar folleto (PDF)</a>
+      <a class="btn btn-borde" href="./landing/apb-erp-demo.mp4" download>Descargar video</a>
+    </div>
+  </div>
+  <div class="video-tel"><video controls playsinline preload="none" poster="./landing/video-portada.webp" width="720" height="1280" aria-label="Video de APB ERP: venta, cobro, caja, inventario y reportes"><source src="./landing/apb-erp-demo.mp4" type="video/mp4"></video></div>
 </section>
 
 <section class="seccion envoltura" id="funciones" aria-labelledby="t-funciones">
@@ -317,23 +364,33 @@ a{color:inherit;text-underline-offset:3px}
   </ol>
 </section>
 
-<section class="envoltura" id="precio" aria-labelledby="t-precio">
-  <div class="precio">
-    <div>
-      <h2 id="t-precio">Un precio según el tamaño de tu negocio</h2>
-      <p class="intro">Cotizamos según cuántas tiendas, almacenes y usuarios necesitas.</p>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Todas las funciones que ves en la demo</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tu nombre, tu logo y tus productos</li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Usuarios con permisos para todo tu equipo</li>
-      </ul>
-    </div>
-    <div class="lado">
-      <a class="btn btn-indigo" data-contacto="whatsapp" hidden href="#">Pedir una cotización</a>
-      <a class="btn btn-borde" data-contacto="correo" hidden href="#">Escribir un correo</a>
-      <a class="btn btn-borde" href="./demo.html">Probar la demo primero</a>
-    </div>
+<section class="seccion envoltura" id="precio" aria-labelledby="t-precio">
+  <h2 id="t-precio">Planes según el tamaño de tu negocio</h2>
+  <p class="intro">Todos incluyen todas las funciones de la demo, tu nombre y tu logo, y la carga inicial de tus productos.</p>
+  <div class="planes">
+    <article class="plan" aria-labelledby="pl-tienda">
+      <h3 id="pl-tienda">Tienda</h3>
+      <p class="plan-para">Un local con su caja.</p>
+      <p class="plan-precio" data-precio="tienda">A cotizar</p>
+      <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>1 tienda o almacén</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hasta 3 usuarios</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Caja, inventario y reportes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Ayuda por WhatsApp</li></ul>
+      <a class="btn btn-borde" data-contacto="whatsapp" data-plan="Tienda" hidden href="#">Pedir precio</a>
+    </article>
+    <article class="plan destacado" aria-labelledby="pl-negocio">
+      <span class="plan-marca">El más elegido</span><h3 id="pl-negocio">Negocio</h3>
+      <p class="plan-para">Varios locales que se abastecen entre sí.</p>
+      <p class="plan-precio" data-precio="negocio">A cotizar</p>
+      <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hasta 3 tiendas o almacenes</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Hasta 10 usuarios</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Compras a proveedores</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Capacitación para tu equipo</li></ul>
+      <a class="btn btn-pri" data-contacto="whatsapp" data-plan="Negocio" hidden href="#">Pedir precio</a>
+    </article>
+    <article class="plan" aria-labelledby="pl-empresa">
+      <h3 id="pl-empresa">Empresa</h3>
+      <p class="plan-para">Cadenas y distribuidoras.</p>
+      <p class="plan-precio" data-precio="empresa">A cotizar</p>
+      <ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tiendas y almacenes sin límite</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Usuarios sin límite</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Canales: WhatsApp, delivery y web</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Atención prioritaria</li></ul>
+      <a class="btn btn-borde" data-contacto="whatsapp" data-plan="Empresa" hidden href="#">Pedir precio</a>
+    </article>
   </div>
+  <p class="planes-nota">¿No sabes cuál te conviene? <a href="./demo.html">Prueba la demo</a> o <a data-contacto="whatsapp" hidden href="#">escríbenos</a> y te recomendamos uno.</p>
 </section>
 
 <section class="seccion envoltura" id="preguntas" aria-labelledby="t-faq">
@@ -343,7 +400,7 @@ a{color:inherit;text-underline-offset:3px}
     <details><summary>¿Emite boletas y facturas electrónicas?</summary><p>Todavía no. Hoy emite notas de venta y tickets para impresora térmica. La facturación electrónica con SUNAT está en el plan; si la necesitas, cuéntanos y te decimos cómo la resolvemos para tu caso.</p></details>
     <details><summary>¿Puedo usar un lector de código de barras?</summary><p>Sí. Cualquier lector USB que escriba el código funciona en la pantalla de venta. En celulares Android también puedes escanear con la cámara.</p></details>
     <details><summary>¿Puedo vender por unidad y por caja con precios distintos?</summary><p>Sí. Activas las variantes (por ejemplo «Presentación»), defines «Unidad» y «Caja» y le pones a cada una su precio y su stock.</p></details>
-    <details><summary>Tengo mis productos en Excel, ¿los tengo que escribir uno por uno?</summary><p>No. Descargas la plantilla, pegas tus productos, la guardas como CSV y la subes. El sistema revisa cada fila antes de importar.</p></details>
+    <details><summary>Tengo mis productos en Excel, ¿los tengo que escribir uno por uno?</summary><p>No. Descargas la plantilla, pegas tus productos y subes el archivo de Excel tal cual (también sirve CSV). El sistema revisa cada fila antes de importar.</p></details>
     <details><summary>¿Qué pasa si se va el internet?</summary><p>El sistema necesita internet para registrar ventas, porque así el stock queda bien en todas las tiendas. Con los datos del celular basta.</p></details>
     <details><summary>¿Mis datos están seguros?</summary><p>Cada negocio tiene su propia base de datos. Los permisos de cada persona los hace cumplir la base de datos y cada operación queda registrada con quién la hizo.</p></details>
   </div>
@@ -365,23 +422,41 @@ a{color:inherit;text-underline-offset:3px}
 <footer class="pie">
   <div class="envoltura">
     <span>© 2026 APB ERP · Hecho por APBCode en Perú</span>
-    <a href="./demo.html">Demo</a>
+    <nav class="pie-enlaces" aria-label="Enlaces">
+      <a href="./demo.html">Demo</a>
+      <a href="./landing/apb-erp-folleto.pdf" download>Folleto</a>
+      <a href="./terminos.html">Términos de uso</a>
+      <a href="./privacidad.html">Privacidad</a>
+    </nav>
   </div>
 </footer>
+
+<a class="wa-flotante" data-contacto="whatsapp" hidden href="#" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.9 9.9 0 00-8.5 15l-1.4 5 5.2-1.4A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.7-1.2 2.2 2.2 0 00.2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span></a>
 
 <script>
 // Datos de contacto: complétalos para mostrar los botones de WhatsApp y correo.
 const APB_CONTACTO = { whatsapp: "51993837563", correo: "APBcode.pe@gmail.com" };
+// Precios de los planes, en soles al mes (por ejemplo "99"). Vacío = "A cotizar".
+const APB_PRECIOS = { tienda: "", negocio: "", empresa: "" };
 (function () {
   const wa = (APB_CONTACTO.whatsapp || "").replace(/\D/g, ""), correo = (APB_CONTACTO.correo || "").trim();
   const msg = encodeURIComponent("Hola, vi APB ERP y me interesa para mi negocio.");
   document.querySelectorAll("[data-contacto]").forEach(el => {
     const t = el.dataset.contacto;
-    if (t === "whatsapp" && wa) { el.href = "https://wa.me/" + wa + "?text=" + msg; el.target = "_blank"; el.rel = "noopener"; el.hidden = false; }
+    if (t === "whatsapp" && wa) { el.href = "https://wa.me/" + wa + "?text=" + (el.dataset.plan ? encodeURIComponent("Hola, me interesa el plan " + el.dataset.plan + " de APB ERP para mi negocio.") : msg); el.target = "_blank"; el.rel = "noopener"; el.hidden = false; }
     if (t === "correo" && correo) { el.href = "mailto:" + correo + "?subject=" + encodeURIComponent("APB ERP para mi negocio"); el.hidden = false; }
     if (t === "correo-texto" && correo) { el.textContent = correo; el.hidden = false; }
     if (t === "tel-texto" && wa) { el.textContent = "WhatsApp +" + wa.replace(/^(51)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4"); el.hidden = false; }
   });
+  document.querySelectorAll("[data-precio]").forEach(el => {
+    const v = String(APB_PRECIOS[el.dataset.precio] || "").trim();
+    if (v) el.innerHTML = "S/ " + v.replace(/[^\d.,]/g, "") + "<small> al mes</small>";
+  });
+  const fl = document.querySelector(".wa-flotante");
+  if (fl && !fl.hidden) {
+    const ver = () => fl.classList.toggle("visible", scrollY > 500 && innerHeight + scrollY < document.body.scrollHeight - 420);
+    addEventListener("scroll", ver, { passive: true }); ver();
+  }
 })();
 </script>
 <script defer src="/_vercel/insights/script.js"></script>

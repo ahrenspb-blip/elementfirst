@@ -89,6 +89,9 @@ Cada cliente configura su nombre, logo, datos fiscales, alertas de stock y varia
 - **Ticket de venta de 80 mm:** se imprime desde el detalle de la venta y se ofrece al registrar una venta en tienda. Es una nota de venta, no un comprobante electrónico.
 - **Importar productos:** plantilla CSV (`;` o `,`), revisión por fila y carga; si el SKU existe se actualiza. El stock entra con órdenes de compra.
 - **Cliente opcional en tienda:** sin nombre se registra como «Cliente varios».
+- **Importar Excel directo:** además de CSV, acepta `.xlsx` (primera hoja) con un lector propio sin librerías.
+- **Material de venta:** video vertical y folleto PDF en `landing/` (fuentes en `marketing/`); términos y privacidad en `terminos.html` y `privacidad.html`; planes con precios configurables (`APB_PRECIOS` en `inicio.html`).
+- **Guías:** `docs/lanzamiento.md` (respaldo urgente de la base, dominio, analítica, precios, legales), `docs/sunat.md` y `docs/instalar-cliente.md`.
 - **Pruebas automáticas:** `pruebas/` (Playwright y axe) corre en GitHub Actions en cada PR: demo, roles, funciones nuevas, portada, accesibilidad y desbordes.
 - Migraciones pendientes de aplicar cuando haya base de datos: `20261224120000_empresa_variantes.sql` y `20261225090000_productos_precios_barras.sql`.
 
