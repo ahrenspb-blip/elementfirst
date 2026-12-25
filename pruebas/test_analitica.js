@@ -129,6 +129,19 @@ let f = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m)
   const cli = await p.evaluate(() => ({ gen: (CLI_DATOS || []).some(c => /cliente varios/i.test(c.nombre)), nota: document.getElementById('efa-mostrador')?.textContent || '' }));
   ok(!cli.gen, 'clientes sin «Cliente varios» en los segmentos' + (cli.nota ? ' · ' + cli.nota.slice(0, 60) : ''));
 
+  // Auditoría visual: móvil sin tablas cortadas, barra de demo compacta, sin textos del cliente anterior
+  const pm = await b.newPage({ viewport: { width: 390, height: 844 } });
+  await pm.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+  await pm.goto('http://localhost:8960/demo.html'); await pm.waitForFunction(() => document.documentElement.dataset.listo === '1');
+  await pm.click('.ef-dialogo [data-r="1"]'); await pm.waitForTimeout(300);
+  const vis = await pm.evaluate(async () => { const r = {}; for (const pg of ['ordenes-compra', 'almacenes']) { navTo(pg); let t; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 150)); t = document.querySelector('#page-' + pg + ' table'); if (t && t.querySelectorAll('tbody tr').length >= 3) break; } r[pg] = t.scrollWidth <= t.parentElement.clientWidth + 1; r[pg + '_m'] = t.scrollWidth + '/' + t.parentElement.clientWidth; } r.barra = document.querySelector('.ef-demo-barra').offsetHeight; r.tela = /lavander|proveedores de tela|modelo, color/i.test(document.body.innerHTML); return r; });
+  ok(vis['ordenes-compra'] && vis.almacenes, `móvil: órdenes de compra (${vis['ordenes-compra_m']}) y almacenes (${vis.almacenes_m}) caben sin desplazarse de lado`);
+  ok(vis.barra <= 64, 'móvil: barra de la demo en una sola línea (' + vis.barra + ' px)');
+  ok(!vis.tela, 'sin textos del cliente anterior (talleres, tela)');
+  await pm.close();
+  const ic = await p.evaluate(async () => { navTo('reposicion'); await new Promise(x => setTimeout(x, 900)); const i = document.querySelector('.efa-grupo-cab .pv-btn .material-symbols-outlined'); return i ? getComputedStyle(i).color !== getComputedStyle(i.closest('.pv-btn')).backgroundColor : true; });
+  ok(ic, 'los íconos de los botones de reposición se ven (no del mismo color que el botón)');
+
   ok(!errs.length, 'sin errores JS ' + JSON.stringify(errs.slice(0, 3)));
   await b.close(); console.log(f ? 'HAY FALLOS ' + f : 'TODO OK');
 })();
