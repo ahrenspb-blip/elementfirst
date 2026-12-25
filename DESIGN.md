@@ -259,6 +259,20 @@ Pocos colores y bien medidos: neutros cálidos, un índigo que lleva todas las a
 
 **La Regla del Contraste.** Todo texto, incluidos los placeholders, cumple 4.5:1. Los íconos decorativos cumplen 3:1. Si un gris no llega, se oscurece; no se agranda.
 
+### Modo oscuro («El Taller de noche»)
+Mismos nombres de token, otros valores, en `html[data-tema="oscuro"]`:
+- Papel carbón `#111318`, superficie `#191C23` y superficie suave `#1F222A`.
+- Líneas `#2A2E37` y `#393E49`.
+- Tinta clara `#ECEAE4` y gris `#ADA89F`.
+- El índigo se aclara a `#9DB2EC`. Así sirve como texto y como fondo de botón con texto oscuro: en oscuro, los botones primarios son índigo claro con letra carbón.
+- Los estados se aclaran para leerse sobre carbón (ok `#6BC79A`, warn `#E2AB4F`, bad `#F1867C`), y sus fondos `-soft` se oscurecen.
+
+Se elige en Configuración → Mi perfil → Apariencia, en la hoja «Más» o con el botón de luna del menú lateral. Hay tres opciones: Automático (sigue al celular o la computadora), Claro y Oscuro. La elección se guarda por dispositivo y se aplica antes de pintar, sin parpadeo.
+
+**La Regla de las Islas.** La tarjeta «Ventas de hoy», el banner de Reportes y el menú lateral son índigo en los dos temas. Dentro de ellos se restauran los tokens claros, así que su texto sigue siendo blanco.
+
+**La Regla del Color Escrito.** Un color nuevo se escribe con un token y no con un hexadecimal. Los hexadecimales que ya existen en el JavaScript se corrigen en oscuro con selectores de atributo. Los gráficos se recolorean con el complemento `efTema`.
+
 ## Typography
 
 Una sola familia, **Archivo** (grotesca de origen industrial, como las etiquetas y la ropa de trabajo), para títulos, etiquetas, botones y datos. Los pesos son contenidos: 400 para el texto, entre 550 y 650 para los títulos y etiquetas, y nunca 800 en la interfaz. Los números van con cifras de ancho fijo (`tabular-nums`) para que las columnas se alineen.
@@ -368,6 +382,16 @@ Blancos, con borde `line-strong`, 42 px de alto y radio de 10 px. Al enfocarlos,
 - La cifra del día va en tamaño display.
 - Lleva los botones "Nuevo pedido" y "Ver ventas".
 - Al lado, "Salud del negocio" agrupa cuatro métricas en bloques translúcidos.
+
+### Pantallas vacías
+Cuando un módulo no tiene datos todavía, muestra un ícono en un cuadro índigo suave, un título que dice qué hacer, una línea que explica para qué sirve y el botón que lo hace. Es el mismo diseño de Proveedores. Si la persona no tiene permiso de edición, se omite el botón.
+
+«No hay resultados con estos filtros» es otro caso: se queda en una sola línea, sin botón.
+
+En Inicio, mientras falten productos o la primera venta, aparece «Primeros pasos»: tres pasos con su avance, que se pueden ocultar.
+
+### Tablas en el celular
+Una tabla que no cabe en 390 px se convierte en tarjetas: la primera celda va como título y las demás como pares etiqueta y valor en tres columnas. Así funcionan Canales y Usuarios. Ventas, Inventario, Clientes y Proveedores ya tienen su propia versión para celular.
 
 ## Tokens en el código
 
