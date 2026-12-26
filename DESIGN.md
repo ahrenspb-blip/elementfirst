@@ -269,6 +269,13 @@ Mismos nombres de token, otros valores, en `html[data-tema="oscuro"]`:
 
 Se elige en Configuración → Mi perfil → Apariencia, en la hoja «Más» o con el botón de luna del menú lateral. Hay tres opciones: Automático (sigue al celular o la computadora), Claro y Oscuro. La elección se guarda por dispositivo y se aplica antes de pintar, sin parpadeo.
 
+### Apariencia de la empresa (color principal y tipografía)
+El super admin la elige en Configuración → Apariencia del sistema, y la ven todos los usuarios. Se guarda en `empresa.apariencia` (`{color, fuente}`); vacía = Índigo y Archivo.
+- **Color:** hay 8 colores listos (Índigo, Azul, Océano, Petróleo, Bosque, Ciruela, Vino y Grafito) u otro libre. De un solo color se calculan todos los tonos `--c-indigo-*` en claro y en oscuro: suaves, bordes, menú lateral, halos y gráficos. Si el color no llega a 4.8:1 con texto blanco, se oscurece lo justo.
+- **El cobre no se cambia.** Sigue siendo la marca y las alertas (La Regla del Remache).
+- **Tipografía:** Archivo (original), Plus Jakarta Sans, DM Sans, Manrope, Nunito Sans, Source Sans 3 o Lexend. La fuente se aplica con `--ef-fuente`, que usan todos los `font-family` del sistema.
+- **Sin parpadeo:** se aplica antes de pintar, con la copia que guarda el navegador.
+
 **La Regla de las Islas.** La tarjeta «Ventas de hoy», el banner de Reportes y el menú lateral son índigo en los dos temas. Dentro de ellos se restauran los tokens claros, así que su texto sigue siendo blanco.
 
 **La Regla del Color Escrito.** Un color nuevo se escribe con un token y no con un hexadecimal. Los hexadecimales que ya existen en el JavaScript se corrigen en oscuro con selectores de atributo. Los gráficos se recolorean con el complemento `efTema`.
