@@ -197,6 +197,38 @@ let f = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m)
   // En la demo con datos no aparecen las pantallas vacías ni los primeros pasos
   ok(await p.evaluate(() => { navTo('dashboard'); return !document.getElementById('ef-pasos') && !document.querySelector('.ef-vacio-cta') }), 'con datos: sin «Primeros pasos» ni pantallas vacías');
 
+  // Apariencia del sistema: color principal y tipografía de la empresa
+  {
+    const AXE = require('fs').readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+    const pa = await b.newPage({ viewport: { width: 1280, height: 900 } }); const e3 = [];
+    pa.on('pageerror', e => e3.push(e.message));
+    await pa.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+    await pa.goto('http://localhost:8960/demo.html'); await pa.waitForFunction(() => document.documentElement.dataset.listo === '1');
+    await pa.click('.ef-dialogo [data-r="1"]'); await pa.waitForTimeout(200);
+    await pa.evaluate(() => navTo('settings')); await pa.waitForTimeout(700);
+    const c0 = await pa.evaluate(() => { const c = document.getElementById('cfg-apariencia'); return c && !c.hidden ? [c.querySelectorAll('.efap-color').length, c.querySelectorAll('.efap-fuente').length, c.querySelectorAll('.efap-pantalla').length, document.getElementById('efap-guardar').disabled] : null });
+    ok(c0 && c0[0] === 9 && c0[1] === 7 && c0[2] === 2 && c0[3], 'apariencia: 8 colores + otro, 7 tipografías, vista previa clara y oscura; guardar empieza desactivado ' + JSON.stringify(c0));
+    // Un color muy claro se oscurece para que el texto blanco se lea
+    const t = await pa.evaluate(() => { const x = efTonos('#F5D90A'); return [x.ajustado, efContraste(x.base, '#FFFFFF') >= 4.5, efContraste(x.oscuro['--c-indigo'], '#191C23') >= 4.5] });
+    ok(t.every(Boolean), 'apariencia: un color muy claro se ajusta y cumple contraste en claro y en oscuro');
+    await pa.click('.efap-color:has-text("Vino")'); await pa.click('.efap-fuente:has-text("Lexend")');
+    ok(await pa.evaluate(() => /Cambios sin guardar/.test(document.querySelector('.efap-estado').textContent) && !document.getElementById('efap-guardar').disabled && getComputedStyle(document.documentElement).getPropertyValue('--c-indigo').trim() === '#2B4680'), 'apariencia: la vista previa no cambia el sistema hasta guardar');
+    await pa.click('#efap-guardar'); await pa.waitForTimeout(500);
+    const g = await pa.evaluate(() => ({ ap: EMPRESA.apariencia, indigo: getComputedStyle(document.documentElement).getPropertyValue('--c-indigo').trim(), fuente: getComputedStyle(document.body).fontFamily, local: localStorage.getItem('ef-apariencia'), nav: getComputedStyle(document.getElementById('sidebar-nav')).backgroundImage }));
+    ok(g.ap.color === '#8A2E3F' && g.ap.fuente === 'lexend' && g.indigo === '#8A2E3F' && /Lexend/.test(g.fuente) && /8A2E3F/i.test(g.local), 'apariencia: al guardar se aplica a todo el sistema y se recuerda ' + JSON.stringify([g.indigo, g.fuente.slice(0, 20)]));
+    ok(!/43, 70, 128|29, 42, 76/.test(g.nav), 'apariencia: el menú lateral toma el color de la marca');
+    const btn = await pa.evaluate(() => { navTo('products'); const b = document.querySelector('#page-products button.bg-primary'); return b ? getComputedStyle(b).backgroundColor : '' });
+    ok(btn === 'rgb(138, 46, 63)', 'apariencia: los botones principales usan el color de la marca (' + btn + ')');
+    await pa.addScriptTag({ content: AXE });
+    const malos = [];
+    for (const tema of ['claro', 'oscuro']) { await pa.evaluate(x => efTemaElegir(x), tema); for (const pg of ['dashboard', 'sales', 'reposicion', 'settings']) { await pa.evaluate(x => navTo(x), pg); await pa.waitForTimeout(600); (await pa.evaluate(async () => (await axe.run(document, { runOnly: ['color-contrast'] })).violations.flatMap(v => v.nodes.map(n => n.target.join(' '))))).forEach(x => malos.push(tema + ' ' + pg + ': ' + x)) } }
+    ok(!malos.length, 'apariencia: con color propio, sin problemas de contraste en claro ni en oscuro ' + JSON.stringify(malos.slice(0, 4)));
+    await pa.evaluate(() => { efTemaElegir('claro'); navTo('settings') }); await pa.waitForTimeout(400);
+    await pa.click('text=Volver al original'); await pa.click('#efap-guardar'); await pa.waitForTimeout(400);
+    ok(await pa.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c-indigo').trim() === '#2B4680' && !document.getElementById('ef-marca-css') && !localStorage.getItem('ef-apariencia') && EMPRESA.apariencia.color === null), 'apariencia: «Volver al original» deja el sistema como siempre');
+    ok(!e3.length, 'apariencia: sin errores JS ' + JSON.stringify(e3.slice(0, 2)));
+    await pa.close();
+  }
   // Auditoría visual: móvil sin tablas cortadas, barra de demo compacta, sin textos del cliente anterior
   const pm = await b.newPage({ viewport: { width: 390, height: 844 } });
   await pm.route('**://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
@@ -204,8 +236,8 @@ let f = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'FALLA') + ' ' + m)
   await pm.click('.ef-dialogo [data-r="1"]'); await pm.waitForTimeout(300);
   const vis = await pm.evaluate(async () => { const r = {}; for (const pg of ['ordenes-compra', 'almacenes']) { navTo(pg); let t; for (let i = 0; i < 40; i++) { await new Promise(x => setTimeout(x, 150)); t = document.querySelector('#page-' + pg + ' table'); if (t && t.querySelectorAll('tbody tr').length >= 3) break; } r[pg] = t.scrollWidth <= t.parentElement.clientWidth + 1; r[pg + '_m'] = t.scrollWidth + '/' + t.parentElement.clientWidth; } r.barra = document.querySelector('.ef-demo-barra').offsetHeight; r.tela = /lavander|proveedores de tela|modelo, color/i.test(document.body.innerHTML); return r; });
   ok(vis['ordenes-compra'] && vis.almacenes, `móvil: órdenes de compra (${vis['ordenes-compra_m']}) y almacenes (${vis.almacenes_m}) caben sin desplazarse de lado`);
-  const tj = await pm.evaluate(async () => { const r = {}; for (const pg of ['channels', 'usuarios']) { navTo(pg); await new Promise(x => setTimeout(x, 900)); const ts = [...document.querySelectorAll('#page-' + pg + ' table')].filter(t => t.offsetWidth); r[pg] = ts.length > 0 && ts.every(t => t.classList.contains('ef-tabla-tarjetas') && t.scrollWidth <= t.parentElement.clientWidth + 1 && !!t.querySelector('td[data-label]')); } return r; });
-  ok(tj.channels && tj.usuarios, 'móvil: Canales y Usuarios se ven como tarjetas, sin desplazarse de lado ' + JSON.stringify(tj));
+  const tj = await pm.evaluate(async () => { const r = {}; for (const pg of ['channels', 'usuarios', 'reposicion']) { navTo(pg); await new Promise(x => setTimeout(x, 900)); const ts = [...document.querySelectorAll('#page-' + pg + ' table')].filter(t => t.offsetWidth); r[pg] = ts.length > 0 && ts.every(t => t.classList.contains('ef-tabla-tarjetas') && t.scrollWidth <= t.parentElement.clientWidth + 1 && !!t.querySelector('td[data-label]')); } return r; });
+  ok(tj.channels && tj.usuarios && tj.reposicion, 'móvil: Canales, Usuarios y Reposición se ven como tarjetas, sin desplazarse de lado ' + JSON.stringify(tj));
   ok(vis.barra <= 64, 'móvil: barra de la demo en una sola línea (' + vis.barra + ' px)');
   ok(!vis.tela, 'sin textos del cliente anterior (talleres, tela)');
   await pm.close();

@@ -30,7 +30,7 @@
   // ── Datos de ejemplo ──
   function crearDatos() {
     const S = {};
-    S.empresa = [{ id: 1, razon_social: 'Comercial Aurora E.I.R.L.', nombre_comercial: 'Market Aurora', ruc: '20600000001', direccion: 'Av. Los Próceres 820, Lima', telefono: '999 000 111', correo: 'ventas@ejemplo.pe', logo_url: null, stock_bajo: 12, riesgo_unidades: 8, riesgo_dias: 3, tallas: ['Unidad', 'Caja'], usa_variantes: true, variante_nombre: 'Presentación', actualizado_en: hace(20) }];
+    S.empresa = [{ id: 1, razon_social: 'Comercial Aurora E.I.R.L.', nombre_comercial: 'Market Aurora', ruc: '20600000001', direccion: 'Av. Los Próceres 820, Lima', telefono: '999 000 111', correo: 'ventas@ejemplo.pe', logo_url: null, apariencia: {}, stock_bajo: 12, riesgo_unidades: 8, riesgo_dias: 3, tallas: ['Unidad', 'Caja'], usa_variantes: true, variante_nombre: 'Presentación', actualizado_en: hace(20) }];
     S.almacenes = [
       { id: 1, nombre: 'Almacén Principal', tipo: 'almacen', direccion: 'Av. Argentina 2500, Lima', activo: true },
       { id: 2, nombre: 'Tienda Centro', tipo: 'tienda', direccion: 'Jr. de la Unión 410, Lima', activo: true },
